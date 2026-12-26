@@ -34,10 +34,10 @@ Once published to a public GitHub repository:
 
 ```bash
 # Install for your agent(s) (universal .agents/skills/ or agent-specific symlink/copy)
-npx skills add <owner>/<repo>
+npx skills add eshanized/blindcheck
 
 # Target Claude Code specifically (copy mode)
-npx skills add <owner>/<repo> --skill blindcheck -a claude-code --copy
+npx skills add eshanized/blindcheck --skill blindcheck -a claude-code --copy
 ```
 
 To test locally before pushing:
@@ -52,7 +52,7 @@ npx skills add /path/to/blindcheck --skill blindcheck -a claude-code --copy
 ```bash
 # Universal path (or replace .agents/skills with your host's documented skills directory, e.g. .claude/skills)
 mkdir -p .agents/skills
-git clone <this-repo-url> .agents/skills/blindcheck
+git clone https://github.com/eshanized/blindcheck.git .agents/skills/blindcheck
 # Or copy this directory directly into <project>/.agents/skills/blindcheck/
 ```
 

@@ -8,13 +8,13 @@ Once pushed to a public GitHub repository, BLINDCHECK can be installed with the 
 
 ```bash
 # List available skills in the repository
-npx skills add <owner>/<repo> --list
+npx skills add eshanized/blindcheck --list
 
 # Install interactively (universal .agents/skills/blindcheck with optional agent symlinks)
-npx skills add <owner>/<repo>
+npx skills add eshanized/blindcheck
 
 # Install directly for Claude Code (copy mode)
-npx skills add <owner>/<repo> --skill blindcheck -a claude-code --copy
+npx skills add eshanized/blindcheck --skill blindcheck -a claude-code --copy
 
 # Install locally from a cloned checkout
 npx skills add /path/to/blindcheck --skill blindcheck -a claude-code --copy

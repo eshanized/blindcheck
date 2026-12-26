@@ -1,0 +1,23 @@
+# Language Adapter: Shell Scripting
+
+- **Support status:** `explicitly_supported`
+- **Identification:** `*.sh`, `*.bash`, `*.zsh`, scripts with `#!/bin/sh`, `#!/usr/bin/env bash` shebangs
+- **Common failure modes:**
+  - Unquoted expansions (`$var`, `$(cmd)`) causing word splitting, globbing, and argument injection.
+  - `eval`, dynamic command assembly, unvalidated filenames starting with `-` (option injection — missing `--`).
+  - Missing `set -euo pipefail` (or broken `errexit` assumptions inside `if`/`&&`/`||`/subshells).
+  - Unsafe temp files (`/tmp/fixed`) instead of `mktemp`, uncleaned traps, symlink race conditions.
+  - Secret exposure on command lines (visible via `/proc/<pid>/cmdline` / `ps`) or shell tracing (`set -x`).
+  - Non-POSIX bashisms in `#!/bin/sh` scripts.
+  - Destructive expansions (`rm -rf "$DIR/"` when `DIR` is empty!).
+- **Static & dynamic tools:** `shellcheck`, `shfmt`, `bash -n` / `sh -n` (syntax-only check — safe!), `bats`.
+- **Recommended commands:**
+  - `shellcheck <script.sh>`
+  - `bash -n <script.sh>` (syntax check only; never execute target script during discovery!)
+- **Layer focus:**
+  - **Mathematical:** integer overflow in `$(( ))`, octal literal trap (`08` / `09` errors!).
+  - **Functional:** exit codes, spaces/newlines/globs in filenames, empty-variable defaults (`${var:-}`), stdin/stdout/stderr handling.
+  - **Security:** command/argument injection, `PATH` hijacking, `sudo` scope, secret handling, `curl | sh` supply-chain risk.
+  - **Reliability:** `trap` cleanup on `EXIT`/`INT`/`TERM`, locking (`flock`), atomic writes, non-interactive hanging prompts.
+  - **Architectural:** portability across POSIX `sh`/GNU/BSD utilities, idempotency of setup/deploy scripts.
+- **Known limitations:** Shell scripts interact heavily with host OS binaries and environment state; syntax checks do not validate runtime behavior.

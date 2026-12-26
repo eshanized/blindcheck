@@ -1,0 +1,4 @@
+{
+  "name": "example/php-demo",
+  "require": { "php": ">=8.2" }
+}

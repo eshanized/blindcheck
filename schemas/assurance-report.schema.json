@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evalid.dev/schemas/assurance-report.schema.json",
+  "title": "EVALID Assurance Report",
+  "description": "Complete evidence-based software assurance report across the five layers.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "report_id",
+    "generated_at",
+    "project",
+    "scope",
+    "discovery_summary",
+    "layer_results",
+    "findings",
+    "tool_executions",
+    "unresolved_requirements",
+    "verification_gaps",
+    "limitations",
+    "verdict",
+    "verdict_rationale",
+    "next_actions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "report_id": { "type": "string", "pattern": "^REPORT-[A-Za-z0-9_-]+$" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "project": {
+      "type": "object",
+      "required": ["name", "root_path"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "root_path": { "type": "string", "minLength": 1 },
+        "vcs": { "type": ["string", "null"] },
+        "revision": { "type": ["string", "null"] },
+        "branch": { "type": ["string", "null"] },
+        "dirty": { "type": ["boolean", "null"] }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": ["mode", "targets", "audit_depth", "read_only"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["file", "directory", "change", "pull_request", "repository", "layer", "deep", "incremental"]
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "audit_depth": {
+          "type": "string",
+          "enum": ["targeted", "standard", "deep"]
+        },
+        "read_only": { "type": "boolean" },
+        "independent_plan_frozen": { "type": "boolean" },
+        "subagent_isolation_used": { "type": "boolean" },
+        "contract_id": { "type": ["string", "null"] }
+      }
+    },
+    "discovery_summary": {
+      "type": "object",
+      "required": [
+        "complete",
+        "confidence",
+        "languages",
+        "technologies",
+        "file_inventory_summary",
+        "excluded_files",
+        "risk_distribution"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "complete": { "type": "boolean" },
+        "confidence": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "languages": { "type": "array", "items": { "type": "string" } },
+        "technologies": { "type": "array", "items": { "type": "string" } },
+        "file_inventory_summary": {
+          "type": "object",
+          "required": ["first_party_files", "excluded_files", "unknown_files", "subproject_count"],
+          "additionalProperties": false,
+          "properties": {
+            "first_party_files": { "type": "integer", "minimum": 0 },
+            "excluded_files": { "type": "integer", "minimum": 0 },
+            "unknown_files": { "type": "integer", "minimum": 0 },
+            "subproject_count": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "excluded_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "reason"],
+            "additionalProperties": false,
+            "properties": {
+              "path": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "risk_distribution": {
+          "type": "object",
+          "required": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+          "additionalProperties": false,
+          "properties": {
+            "CRITICAL": { "type": "integer", "minimum": 0 },
+            "HIGH": { "type": "integer", "minimum": 0 },
+            "MEDIUM": { "type": "integer", "minimum": 0 },
+            "LOW": { "type": "integer", "minimum": 0 },
+            "INFO": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "summaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "executive": { "type": "string" },
+        "engineering": { "type": "string" },
+        "mathematical": { "type": "string" },
+        "functional": { "type": "string" },
+        "security": { "type": "string" },
+        "reliability": { "type": "string" },
+        "architectural": { "type": "string" }
+      }
+    },
+    "layer_results": {
+      "type": "object",
+      "required": ["MATHEMATICAL", "FUNCTIONAL", "SECURITY", "RELIABILITY", "ARCHITECTURAL"],
+      "additionalProperties": false,
+      "properties": {
+        "MATHEMATICAL": { "$ref": "#/$defs/layerResult" },
+        "FUNCTIONAL": { "$ref": "#/$defs/layerResult" },
+        "SECURITY": { "$ref": "#/$defs/layerResult" },
+        "RELIABILITY": { "$ref": "#/$defs/layerResult" },
+        "ARCHITECTURAL": { "$ref": "#/$defs/layerResult" }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "finding.schema.json" }
+    },
+    "tool_executions": {
+      "type": "array",
+      "items": { "$ref": "tool-execution.schema.json" }
+    },
+    "unresolved_requirements": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verification_gaps": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["VERIFIED", "PARTIALLY_VERIFIED", "FAILED", "BLOCKED", "NOT_APPLICABLE"]
+    },
+    "verdict_rationale": { "type": "string", "minLength": 1 },
+    "next_actions": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "layerResult": {
+      "type": "object",
+      "required": ["verdict", "rationale", "checks_performed", "gaps"],
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "type": "string",
+          "enum": ["VERIFIED", "PARTIALLY_VERIFIED", "FAILED", "BLOCKED", "NOT_APPLICABLE"]
+        },
+        "rationale": { "type": "string", "minLength": 1 },
+        "checks_performed": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "gaps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "finding_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^EVALID-[0-9]{4,}$" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Language Adapter: PHP
+
+- **Support status:** `partially_supported` *(detailed 5-layer guidance provided; `php` CLI verification not executed in this workspace)*
+- **Identification:** `composer.json`, `composer.lock`, `*.php`
+- **Common failure modes:**
+  - Loose comparison (`==`, `switch`, `in_array` without `$strict = true`) type juggling bugs (e.g., `"0e123" == 0` in PHP < 8, `"123abc" == 123`), missing `declare(strict_types=1);`.
+  - SQLi, OS command injection (`exec`, `shell_exec`, `system`, `passthru`, backticks), unsafe `unserialize()` (object-injection gadget chains), LFI/RFI (`include`/`require` with user-controlled path), SSRF, XSS (missing `htmlspecialchars(..., ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')`).
+  - Weak randomness (`rand`/`mt_rand`/`uniqid` instead of `random_bytes`/`random_int`), non-constant-time token compare (use `hash_equals`), weak password hashing (use `password_hash`/`password_verify`).
+  - Mass assignment in Eloquent/Doctrine, missing CSRF tokens, unsafe file uploads (trusting MIME header / double extensions), `eval`/`create_function`/`extract($_POST)`.
+  - Path traversal (`realpath()` returns `false` on missing file; verify prefix with trailing `DIRECTORY_SEPARATOR`).
+- **Static & dynamic tools:** `php -l` (syntax-only), PHPStan (level max), Psalm (incl. taint analysis!), PHPUnit/Pest, Infection (mutation testing), `composer audit`.
+- **Recommended commands (read-only):**
+  - `php -l <file.php>` (syntax check only — never executes code!)
+  - `./vendor/bin/phpstan analyse --no-progress`
+  - `./vendor/bin/psalm --taint-analysis`
+- **Layer focus:**
+  - **Mathematical:** `bcmath`/integer-minor-units for money, `PHP_INT_MAX` silent promotion to `float`, `strcmp`/numeric-string quirks.
+  - **Functional:** strict types, nullable/false return conventions (`strpos(...) === false` not `!strpos(...)`), timezone handling (`DateTimeImmutable`).
+  - **Security:** PDO prepared statements (`ATTR_EMULATE_PREPARES => false`), `escapeshellarg` / Symfony Process array form, `json_decode` over `unserialize`, CSP/cookie flags (`HttpOnly`, `Secure`, `SameSite`).
+  - **Reliability:** PDO transactions/deadlock retries, curl/Guzzle connect+read timeouts, `flock` / atomic temp-file writes, PHP-FPM request memory/time limits.
+  - **Architectural:** framework magic (Laravel facades, service container bindings, route middleware groups), `composer.lock` pinning, dev deps excluded in production (`--no-dev`).
+- **Known limitations:** Dynamic reflection, magic `__call`, and framework DSLs can obscure authorization/validation paths statically; `php` CLI was not installed in this environment.

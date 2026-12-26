@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evalid.dev/schemas/tool-execution.schema.json",
+  "title": "EVALID Tool Execution Record",
+  "description": "Provenance record for a single verification tool invocation.",
+  "type": "object",
+  "required": [
+    "tool_name",
+    "version",
+    "command",
+    "timestamp",
+    "exit_status",
+    "output_excerpt",
+    "environment_limitations",
+    "files_examined",
+    "completed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tool_name": { "type": "string", "minLength": 1 },
+    "version": { "type": ["string", "null"] },
+    "command": { "type": "string", "minLength": 1 },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "exit_status": { "type": ["integer", "null"] },
+    "output_excerpt": { "type": "string" },
+    "redacted": { "type": "boolean" },
+    "environment_limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "files_examined": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "completed": { "type": "boolean" },
+    "duration_ms": { "type": ["integer", "null"], "minimum": 0 },
+    "timed_out": { "type": "boolean" }
+  }
+}

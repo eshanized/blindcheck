@@ -63,5 +63,71 @@ class TestSarifExport(unittest.TestCase):
             self.assertEqual(loaded["version"], "2.1.0")
 
 
+import io
+import runpy
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
+
+
+class TestSarifCoverage(unittest.TestCase):
+    def test_import_guards_and_uri_normalization(self) -> None:
+        cleaned = [p for p in sys.path if p != str(SCRIPTS)]
+        with mock.patch.object(sys, "path", cleaned):
+            spec = importlib.util.spec_from_file_location("export_sarif_reloaded", SCRIPTS / "export-sarif.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            self.assertIn(str(SCRIPTS), sys.path)
+
+        spec = importlib.util.spec_from_file_location("export_sarif_fail", SCRIPTS / "export-sarif.py")
+        mod = importlib.util.module_from_spec(spec)
+        with mock.patch.object(importlib.util, "spec_from_file_location", return_value=None):
+            with self.assertRaises(RuntimeError):
+                spec.loader.exec_module(mod)
+
+        self.assertEqual(export_sarif._normalize_artifact_uri("///a\\b.py"), "a/b.py")
+        self.assertEqual(export_sarif._normalize_artifact_uri(""), "unknown")
+
+    def test_main_in_process_errors_stdout_output_and_entrypoint(self) -> None:
+        err_buf = io.StringIO()
+        with redirect_stderr(err_buf):
+            self.assertEqual(export_sarif.main(["/nonexistent/report.json"]), 2)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            bad_json = tdir / "bad.json"
+            bad_json.write_text("{not-json", encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(export_sarif.main([str(bad_json)]), 1)
+
+            invalid_rep = _sample_report([_sample_finding(severity="HIGH", status="CONFIRMED")], verdict="VERIFIED")
+            invalid_rep["layer_results"]["MATHEMATICAL"]["verdict"] = "VERIFIED"
+            invalid_path = tdir / "invalid.json"
+            invalid_path.write_text(json.dumps(invalid_rep), encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(export_sarif.main([str(invalid_path)]), 1)
+
+            valid_rep = _sample_report([_sample_finding()], verdict="FAILED")
+            valid_path = tdir / "valid.json"
+            valid_path.write_text(json.dumps(valid_rep), encoding="utf-8")
+
+            out_buf = io.StringIO()
+            with redirect_stdout(out_buf):
+                self.assertEqual(export_sarif.main([str(valid_path)]), 0)
+            self.assertEqual(json.loads(out_buf.getvalue())["version"], "2.1.0")
+
+            sarif_out = tdir / "nested" / "out.sarif"
+            self.assertEqual(export_sarif.main([str(valid_path), "--output", str(sarif_out)]), 0)
+            self.assertEqual(json.loads(sarif_out.read_text(encoding="utf-8"))["version"], "2.1.0")
+
+            main_buf = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", [str(SCRIPTS / "export-sarif.py"), str(valid_path)]),
+                redirect_stdout(main_buf),
+                self.assertRaises(SystemExit) as ctx,
+            ):
+                runpy.run_path(str(SCRIPTS / "export-sarif.py"), run_name="__main__")
+            self.assertEqual(ctx.exception.code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -97,5 +97,108 @@ class TestProvenance(unittest.TestCase):
             self.assertEqual(v_stale.returncode, 1)
 
 
+import io
+import os
+import runpy
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
+
+
+class TestProvenanceCoverage(unittest.TestCase):
+    def test_import_guards_and_git_head_errors(self) -> None:
+        cleaned = [p for p in sys.path if p != str(SCRIPTS)]
+        with mock.patch.object(sys, "path", cleaned):
+            spec = importlib.util.spec_from_file_location("provenance_reloaded", SCRIPTS / "provenance.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            self.assertIn(str(SCRIPTS), sys.path)
+
+        spec_fail = importlib.util.spec_from_file_location("provenance_fail", SCRIPTS / "provenance.py")
+        mod_fail = importlib.util.module_from_spec(spec_fail)
+        with mock.patch.object(importlib.util, "spec_from_file_location", return_value=None):
+            with self.assertRaises(RuntimeError):
+                spec_fail.loader.exec_module(mod_fail)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / ".git").mkdir()
+            with mock.patch.object(provenance.subprocess, "run", side_effect=OSError("no git")):
+                self.assertIsNone(provenance._git_head(repo))
+            with mock.patch.object(
+                provenance.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess([], 0, stdout="deadbeef\n", stderr=""),
+            ):
+                self.assertEqual(provenance._git_head(repo), "deadbeef")
+
+            # max_configs break
+            (repo / "pyproject.toml").write_text("a\n", encoding="utf-8")
+            (repo / "Cargo.toml").write_text("b\n", encoding="utf-8")
+            self.assertEqual(len(provenance._collect_configs(repo, max_configs=1)), 1)
+
+    def test_build_and_verify_edge_cases(self) -> None:
+        with self.assertRaises(FileNotFoundError):
+            provenance.build_provenance(Path("/nonexistent/blindcheck_root"), ["a.py"], include_tools=False)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            (repo / "a.py").write_text("x = 1\n", encoding="utf-8")
+            os.symlink(repo / "a.py", repo / "link.py")
+
+            snap = provenance.build_provenance(repo, ["missing.py", "link.py", "a.py"], include_tools=False)
+            self.assertTrue(any("missing at snapshot time" in n for n in snap["notes"]))
+            self.assertTrue(any("Skipped symlink target" in n for n in snap["notes"]))
+
+            # Escape path inside manifest during verify
+            snap_bad = dict(snap)
+            snap_bad["file_hashes"] = {"../escape.py": "0" * 64}
+            res = provenance.verify_provenance(snap_bad, root=repo, check_tools=False)
+            self.assertFalse(res["fresh"])
+            self.assertIn("file_escape:../escape.py", res["reasons"])
+
+    def test_main_in_process_branches_and_entrypoint(self) -> None:
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(provenance.main(["snapshot", "/nonexistent/root", "a.py", "--no-tools"]), 2)
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(provenance.main(["verify", "/nonexistent/manifest.json", "--no-tools"]), 2)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            (repo / "a.py").write_text("1\n", encoding="utf-8")
+
+            bad_json = Path(tmp) / "bad.json"
+            bad_json.write_text("{bad", encoding="utf-8")
+            with redirect_stderr(io.StringIO()):
+                self.assertEqual(provenance.main(["verify", str(bad_json), "--no-tools"]), 1)
+
+            # snapshot to stdout
+            sbuf = io.StringIO()
+            with redirect_stdout(sbuf):
+                self.assertEqual(provenance.main(["snapshot", str(repo), "a.py", "--no-tools"]), 0)
+            self.assertIn("file_hashes", json.loads(sbuf.getvalue()))
+
+            # snapshot to nested output file
+            manifest = Path(tmp) / "nested" / "prov.json"
+            self.assertEqual(provenance.main(["snapshot", str(repo), "a.py", "--no-tools", "-o", str(manifest)]), 0)
+
+            # verify fresh in-process
+            vbuf = io.StringIO()
+            with redirect_stdout(vbuf):
+                self.assertEqual(provenance.main(["verify", str(manifest), "--no-tools"]), 0)
+            self.assertTrue(json.loads(vbuf.getvalue())["fresh"])
+
+            # __main__ guard
+            mbuf = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", [str(SCRIPTS / "provenance.py"), "verify", str(manifest), "--no-tools"]),
+                redirect_stdout(mbuf),
+                self.assertRaises(SystemExit) as ctx,
+            ):
+                runpy.run_path(str(SCRIPTS / "provenance.py"), run_name="__main__")
+            self.assertEqual(ctx.exception.code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

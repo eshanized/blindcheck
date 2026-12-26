@@ -56,5 +56,64 @@ class TestBenchmarkScorer(unittest.TestCase):
         self.assertEqual(s["false_confirmed_rate"], 0.5)
 
 
+import io
+import runpy
+import sys
+import tempfile
+from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
+
+
+class TestBenchmarkCoverage(unittest.TestCase):
+    def test_finding_matches_false_positive_and_cross_layer(self) -> None:
+        fp = _sample_finding(status="FALSE_POSITIVE", file="src/a.py")
+        self.assertFalse(score_benchmark._finding_matches(fp, {"file": "src/a.py"}))
+
+        cross = _sample_finding(layer="FUNCTIONAL", status="CONFIRMED", file="pkg/src/a.py")
+        cross["cross_layers"] = ["SECURITY"]
+        cross["title"] = "SQL injection"
+        self.assertTrue(score_benchmark._finding_matches(cross, {"file": "src/a.py", "layer": "SECURITY", "keywords": ["sql"]}))
+        self.assertFalse(score_benchmark._finding_matches(cross, {"file": "src/a.py", "layer": "RELIABILITY", "keywords": ["sql"]}))
+
+    def test_main_in_process_branches_and_entrypoint(self) -> None:
+        err_buf = io.StringIO()
+        with redirect_stderr(err_buf):
+            self.assertEqual(score_benchmark.main(["/nonexistent/gt.json", "/nonexistent/dir"]), 2)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tdir = Path(tmp)
+            gt_path = tdir / "gt.json"
+            rdir = tdir / "reports"
+            rdir.mkdir()
+            gt = {
+                "version": "1.0.0",
+                "cases": [
+                    {"fixture": "demo", "expected_defects": [{"id": "D1", "file": "src/a.py", "layer": "MATHEMATICAL", "keywords": ["round"]}]},
+                    {"fixture": "missing_report", "expected_defects": []},
+                ],
+            }
+            gt_path.write_text(json.dumps(gt), encoding="utf-8")
+            rep = _sample_report([_sample_finding(fid="BLINDCHECK-0001", layer="MATHEMATICAL", status="CONFIRMED", file="src/a.py")], verdict="FAILED")
+            (rdir / "demo.json").write_text(json.dumps(rep), encoding="utf-8")
+
+            stdout_buf = io.StringIO()
+            with redirect_stdout(stdout_buf):
+                self.assertEqual(score_benchmark.main([str(gt_path), str(rdir)]), 0)
+            self.assertEqual(json.loads(stdout_buf.getvalue())["summary"]["true_positives"], 1)
+
+            out_file = tdir / "score.json"
+            self.assertEqual(score_benchmark.main([str(gt_path), str(rdir), "--output", str(out_file)]), 0)
+            self.assertEqual(json.loads(out_file.read_text(encoding="utf-8"))["summary"]["true_positives"], 1)
+
+            main_buf = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", [str(SCRIPTS / "score-benchmark.py"), str(gt_path), str(rdir)]),
+                redirect_stdout(main_buf),
+                self.assertRaises(SystemExit) as ctx,
+            ):
+                runpy.run_path(str(SCRIPTS / "score-benchmark.py"), run_name="__main__")
+            self.assertEqual(ctx.exception.code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

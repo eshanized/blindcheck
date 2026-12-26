@@ -227,7 +227,7 @@ def find_secrets(text: str) -> list[dict[str, Any]]:
             })
     for match in HIGH_ENTROPY_ASSIGN_RE.finditer(text):
         span = (match.start(), match.end())
-        if any(s <= span[0] and span[1] <= e for s, e in seen_spans):
+        if any(s < span[1] and span[0] < e for s, e in seen_spans):
             continue
         candidate = match.group(3)
         if not _is_high_entropy_secret(candidate):

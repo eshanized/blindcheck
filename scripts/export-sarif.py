@@ -61,8 +61,6 @@ def _fingerprint(finding: dict[str, Any]) -> str:
 
 def _normalize_artifact_uri(file_path: str) -> str:
     cleaned = file_path.replace("\\", "/").lstrip("./")
-    while cleaned.startswith("/"):
-        cleaned = cleaned[1:]
     return cleaned or "unknown"
 
 

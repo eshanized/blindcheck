@@ -1,0 +1,21 @@
+# Language Adapter: C#
+
+- **Support status:** `partially_supported` *(detailed 5-layer guidance provided; `dotnet` SDK verification not executed in this workspace)*
+- **Identification:** `*.csproj`, `*.sln`, `Directory.Build.props`, `Directory.Packages.props`, `*.cs`
+- **Common failure modes:**
+  - Unsafe deserialization (`BinaryFormatter`, `NetDataContractSerializer`, Newtonsoft.Json `TypeNameHandling != None`), SQLi via `ExecuteSqlRaw` / interpolated `FromSqlRaw`, XXE (`XmlDocument`/`DtdProcessing.Parse`), path traversal (`Path.Combine` discards base on rooted user path!).
+  - Async footguns: `async void` (unobservable exceptions crashing process), `.Result`/`.Wait()` sync-over-async deadlocks, missing `CancellationToken` propagation, `Task.Run` inside ASP.NET hiding thread starvation.
+  - Unchecked arithmetic overflow (default `unchecked` context in C#!), `double` instead of `decimal` for financial math, `DateTime.Now` local vs. `DateTimeOffset.UtcNow`.
+  - Missing `using`/`await using` (`IDisposable`/`IAsyncDisposable` leaks), `HttpClient` socket exhaustion (instantiating per request instead of `IHttpClientFactory`).
+  - ASP.NET Core: missing `[Authorize]` / fallback policy, over-posting/mass assignment, permissive CORS (`AllowAnyOrigin` + credentials), missing antiforgery tokens.
+- **Static & dynamic tools:** `dotnet build -warnaserror`, `dotnet test`, Roslyn analyzers / Microsoft.CodeAnalysis.NetAnalyzers, Security Code Scan, FsCheck (property-based), Stryker.NET (mutation testing), `dotnet list package --vulnerable`.
+- **Recommended commands (read-only / temp dir):**
+  - `dotnet build --no-restore -o "$(mktemp -d)"`
+  - `dotnet test --no-restore` (inspect tests first; avoid unexpected NuGet restore network traffic)
+- **Layer focus:**
+  - **Mathematical:** `checked {}` blocks, `decimal` currency precision, `Math.Round` (`MidpointRounding` mode!).
+  - **Functional:** nullable reference types (`<Nullable>enable</Nullable>`), record equality, EF Core tracking vs. `AsNoTracking`, LINQ deferred execution traps.
+  - **Security:** parameterized EF/Dapper queries, `Path.GetFullPath` containment check, `CryptographicOperations.FixedTimeEquals`, `RandomNumberGenerator`, ASP.NET authz policy default-deny.
+  - **Reliability:** `CancellationToken`, `IHttpClientFactory` timeouts/Polly resilience, `SemaphoreSlim` async locking, graceful `IHostedService` shutdown.
+  - **Architectural:** DI service lifetime mismatches (captive dependency: scoped service injected into singleton!), `Directory.Packages.props` version drift.
+- **Known limitations:** Full Roslyn analysis and vulnerability checks require the `.NET` SDK and local NuGet cache when offline; not executed in this workspace.

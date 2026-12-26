@@ -1,0 +1,24 @@
+# Language Adapter: Rust
+
+- **Support status:** `explicitly_supported`
+- **Identification:** `Cargo.toml`, `Cargo.lock`, `*.rs`, `rust-toolchain.toml`
+- **Common failure modes:**
+  - `unsafe` blocks violating aliasing, provenance, alignment, or `Send`/`Sync` invariants.
+  - Integer overflow masked in release builds (`--release` wraps by default unless checked/saturating).
+  - Panics via `.unwrap()` / `.expect()` / slice indexing on untrusted input in services.
+  - Holding `std::sync::MutexGuard` across `.await` points or blocking inside async Tokio tasks.
+  - Cancellation unsafety in `tokio::select!` dropping partially mutated futures.
+  - Path traversal via `Path::join` when joining absolute paths (replaces base path!).
+- **Static & dynamic tools:** `rustc`, `cargo clippy`, `cargo test`, `cargo audit`, `cargo deny`, `cargo-mutants`, `cargo-fuzz`, `miri`, `kani` (formal model checking where applicable), `proptest`.
+- **Recommended read-only / temp-dir commands:**
+  - `cargo check --all-targets`
+  - `cargo clippy --all-targets -- -D warnings`
+  - `cargo test --workspace` (disclose `target/` build artifacts or pass `--target-dir $(mktemp -d)`)
+  - `cargo audit` (only if network/advisory DB approved)
+- **Layer focus:**
+  - **Mathematical:** check `checked_*` / `saturating_*` / `overflow-checks`, `f64` NaN/total ordering, `as` lossy narrowing casts.
+  - **Functional:** `Result`/`Option` error propagation, exhaustive `match` vs. wildcard swallowing.
+  - **Security:** audit every `unsafe` block for `// SAFETY:` proof, `std::process::Command` arg safety, path containment, `rust-crypto` / `ring` usage.
+  - **Reliability:** async cancellation, lock ordering, `Drop` cleanup, bounded channels (`mpsc::channel` vs. `unbounded_channel`).
+  - **Architectural:** workspace crate boundaries, feature-flag combinations, MSRV, `Cargo.lock` pinning.
+- **Known limitations:** Miri/Kani/cargo-fuzz require nightly toolchains and cannot run everywhere; EVALID does not prove absence of `unsafe` UB by inspection alone.

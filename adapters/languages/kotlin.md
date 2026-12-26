@@ -1,0 +1,21 @@
+# Language Adapter: Kotlin
+
+- **Support status:** `partially_supported` *(detailed 5-layer guidance provided; `kotlinc` runtime verification not executed in this workspace)*
+- **Identification:** `build.gradle.kts`, `settings.gradle.kts`, `*.kt`, `*.kts`
+- **Common failure modes:**
+  - Platform types (`T!`) from Java interop bypassing Kotlin null-safety (`NPE` at runtime); overuse of `!!`.
+  - Coroutine cancellation swallowing (`catch (e: Exception)` catching `CancellationException` and breaking structured concurrency!).
+  - Blocking I/O on `Dispatchers.Default`/`Main`, leaked `GlobalScope` tasks, shared mutable state accessed across coroutines without `Mutex`/atomic/confinement.
+  - `data class` with mutable `var` properties or `Array` fields (`equals`/`hashCode` breaks in sets/maps).
+  - All JVM security risks (deserialization, XXE, SQLi, SSRF, SpEL injection, Spring authz) plus Android exported components/WebView JS bridges when targeting Android.
+- **Static & dynamic tools:** `kotlinc`, `detekt`, `ktlint`, Gradle test tasks, `kotlinx-coroutines-test`, jqwik, PIT, `semgrep`, `osv-scanner`.
+- **Recommended commands (read-only / temp dir):**
+  - `detekt --input <dir>` (never auto-format during audit)
+  - `gradle --offline test` (inspect Gradle tasks/plugins before running)
+- **Layer focus:**
+  - **Mathematical:** `Int`/`Long` overflow, `BigDecimal` from `String`, unsigned integer (`UInt`/`ULong`) interop conversions.
+  - **Functional:** sealed class exhaustive `when` branches, nullability at Java/JSON boundaries (`kotlinx.serialization` defaults/unknown keys).
+  - **Security:** SQL/template/command injection, unsafe reflection, Android manifest/intent/deep-link exposure, `SecureRandom`.
+  - **Reliability:** structured concurrency (`coroutineScope`/`supervisorScope`), rethrowing `CancellationException`, Flow backpressure (`buffer`/`conflate`).
+  - **Architectural:** KMP (Kotlin Multiplatform) `expect`/`actual` behavior drift across JVM/JS/Native targets.
+- **Known limitations:** Multiplatform targets and Android build variants have platform-specific runtime behaviors; live `kotlinc` checks were not run in this environment.

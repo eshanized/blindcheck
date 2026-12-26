@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Universal static codebase discovery and risk classification for EVALID.
+"""Universal static codebase discovery and risk classification for BLINDCHECK.
 
 Standard-library only. Strictly read-only: NEVER executes arbitrary repository
 scripts, build files, or hooks. Treats all file contents as untrusted data.
@@ -908,7 +908,7 @@ def discover_repository(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="EVALID read-only static codebase discovery and risk classification."
+        description="BLINDCHECK read-only static codebase discovery and risk classification."
     )
     parser.add_argument("target", help="Repository, directory, or file path to inventory.")
     parser.add_argument("--output", "-o", help="Write JSON inventory to file (stdout if omitted).")

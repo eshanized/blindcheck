@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Incremental evidence provenance tracker for EVALID.
+"""Incremental evidence provenance tracker for BLINDCHECK.
 
 Standard-library only. Computes SHA-256 hashes for target files, relevant
-config/manifest files, and local tool versions so EVALID never silently
+config/manifest files, and local tool versions so BLINDCHECK never silently
 reuses stale audit evidence after code, config, or toolchain changes.
 """
 
@@ -226,7 +226,7 @@ def verify_provenance(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Snapshot or verify SHA-256 provenance for incremental EVALID evidence reuse."
+        description="Snapshot or verify SHA-256 provenance for incremental BLINDCHECK evidence reuse."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

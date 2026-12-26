@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "Ground-truth labels for deliberate defects across EVALID fixture repositories.",
+  "description": "Ground-truth labels for deliberate defects across BLINDCHECK fixture repositories.",
   "cases": [
     {
       "fixture": "python-project",

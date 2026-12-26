@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safe read-only local tool capability probe for EVALID.
+"""Safe read-only local tool capability probe for BLINDCHECK.
 
 Discovers installed compilers, linters, type checkers, security scanners,
 fuzzers, and test tools using an explicit allowlist of harmless version flags.

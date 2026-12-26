@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Schema and semantic validator for EVALID JSON artifacts.
+"""Schema and semantic validator for BLINDCHECK JSON artifacts.
 
 Standard-library only. Implements the Draft 2020-12 JSON Schema subset used
-by EVALID's schemas plus semantic assurance invariants (evidence requirements,
+by BLINDCHECK's schemas plus semantic assurance invariants (evidence requirements,
 verdict integrity, duplicate IDs, line ranges, and secret-leak detection).
 """
 
@@ -103,7 +103,7 @@ def validate_against_schema(
     schema_dir: Path,
     path: str = "$",
 ) -> list[str]:
-    """Validate value against the JSON Schema subset used by EVALID."""
+    """Validate value against the JSON Schema subset used by BLINDCHECK."""
     errors: list[str] = []
 
     if "$ref" in schema:
@@ -328,7 +328,7 @@ def validate_document(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Validate EVALID JSON artifacts against schemas and semantic integrity rules."
+        description="Validate BLINDCHECK JSON artifacts against schemas and semantic integrity rules."
     )
     parser.add_argument("file", help="Path to JSON artifact.")
     parser.add_argument(

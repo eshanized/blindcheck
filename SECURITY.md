@@ -2,7 +2,7 @@
 
 ## Scope
 
-EVALID is designed to inspect arbitrary, potentially untrusted software repositories safely. Security-relevant components include:
+BLINDCHECK is designed to inspect arbitrary, potentially untrusted software repositories safely. Security-relevant components include:
 
 - `scripts/discover.py` (path/symlink containment, no arbitrary script execution, resource bounds, prompt-injection detection)
 - `scripts/probe-tools.py` (allowlisted read-only version probes, timeouts)

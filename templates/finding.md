@@ -1,4 +1,4 @@
-# Finding: `<EVALID-0001>` — `<Short Title>`
+# Finding: `<BLINDCHECK-0001>` — `<Short Title>`
 
 - **Severity:** `CRITICAL | HIGH | MEDIUM | LOW | INFO`
 - **Confidence:** `HIGH | MEDIUM | LOW`

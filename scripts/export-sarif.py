@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a validated EVALID assurance-report.json to OASIS SARIF 2.1.0.
+"""Export a validated BLINDCHECK assurance-report.json to OASIS SARIF 2.1.0.
 
 Standard-library only. Validates the input report (schema, semantic gates,
 and secret-leak check) before exporting. Refuses to emit SARIF from invalid
@@ -72,11 +72,11 @@ def convert_report_to_sarif(
     tool_version: str = "1.0.0",
     validate: bool = True,
 ) -> dict[str, Any]:
-    """Convert an EVALID assurance report dict to a SARIF 2.1.0 dict."""
+    """Convert an BLINDCHECK assurance report dict to a SARIF 2.1.0 dict."""
     if validate:
         errors = _validate_report.validate_document(report, schema_kind="report", check_secrets=True)
         if errors:
-            raise ValueError("Refusing to export invalid EVALID report:\n- " + "\n- ".join(errors))
+            raise ValueError("Refusing to export invalid BLINDCHECK report:\n- " + "\n- ".join(errors))
 
     rules_by_id: dict[str, dict[str, Any]] = {}
     results: list[dict[str, Any]] = []
@@ -88,16 +88,16 @@ def convert_report_to_sarif(
         layer = str(finding.get("layer", "FUNCTIONAL"))
         category = str(finding.get("category", "general"))
         severity = str(finding.get("severity", "INFO"))
-        rule_id = f"EVALID/{layer}/{category}"
+        rule_id = f"BLINDCHECK/{layer}/{category}"
 
         if rule_id not in rules_by_id:
             rules_by_id[rule_id] = {
                 "id": rule_id,
-                "name": f"Evalid{layer.title()}{''.join(p.title() for p in category.replace('-', '_').split('_'))}",
-                "shortDescription": {"text": f"EVALID {layer} finding ({category})"},
+                "name": f"Blindcheck{layer.title()}{''.join(p.title() for p in category.replace('-', '_').split('_'))}",
+                "shortDescription": {"text": f"BLINDCHECK {layer} finding ({category})"},
                 "defaultConfiguration": {"level": SEVERITY_TO_SARIF_LEVEL.get(severity, "note")},
                 "properties": {
-                    "tags": ["evalid", layer.lower(), category.lower()],
+                    "tags": ["blindcheck", layer.lower(), category.lower()],
                     "security-severity": SEVERITY_TO_SECURITY_SCORE.get(severity, "1.0"),
                 },
             }
@@ -125,10 +125,10 @@ def convert_report_to_sarif(
                 }
             ],
             "partialFingerprints": {
-                "evalidPrimaryLocationHash/v1": _fingerprint(finding),
+                "blindcheckPrimaryLocationHash/v1": _fingerprint(finding),
             },
             "properties": {
-                "evalid_id": finding.get("id"),
+                "blindcheck_id": finding.get("id"),
                 "severity": severity,
                 "confidence": finding.get("confidence"),
                 "status": finding.get("status"),
@@ -164,7 +164,7 @@ def convert_report_to_sarif(
     sarif_run: dict[str, Any] = {
         "tool": {
             "driver": {
-                "name": "EVALID",
+                "name": "BLINDCHECK",
                 "version": tool_version,
                 "informationUri": "https://agentskills.io/specification",
                 "rules": list(rules_by_id.values()),
@@ -199,9 +199,9 @@ def convert_report_to_sarif(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Export a validated EVALID assurance-report.json to SARIF 2.1.0."
+        description="Export a validated BLINDCHECK assurance-report.json to SARIF 2.1.0."
     )
-    parser.add_argument("report", help="Path to validated EVALID assurance-report.json.")
+    parser.add_argument("report", help="Path to validated BLINDCHECK assurance-report.json.")
     parser.add_argument("--output", "-o", help="Write SARIF JSON to file (stdout if omitted).")
     parser.add_argument("--tool-version", default="1.0.0", help="Tool driver version string.")
     args = parser.parse_args(argv)

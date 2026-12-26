@@ -39,8 +39,8 @@ class TestBenchmarkScorer(unittest.TestCase):
                 }
             ],
         }
-        hit = _sample_finding(fid="EVALID-0001", layer="MATHEMATICAL", status="CONFIRMED", file="src/a.py")
-        bogus = _sample_finding(fid="EVALID-0002", layer="FUNCTIONAL", status="CONFIRMED", file="src/b.py")
+        hit = _sample_finding(fid="BLINDCHECK-0001", layer="MATHEMATICAL", status="CONFIRMED", file="src/a.py")
+        bogus = _sample_finding(fid="BLINDCHECK-0002", layer="FUNCTIONAL", status="CONFIRMED", file="src/b.py")
         bogus["title"] = "Unrelated bogus issue"
         bogus["description"] = "Nothing here"
         rep = _sample_report([hit, bogus], verdict="FAILED")

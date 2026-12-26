@@ -1,4 +1,4 @@
-"""Tests for scripts/discover.py against all EVALID fixture repositories."""
+"""Tests for scripts/discover.py against all BLINDCHECK fixture repositories."""
 
 from __future__ import annotations
 

@@ -92,7 +92,7 @@ class TestSafetyAndRedaction(unittest.TestCase):
         self.assertEqual(proc_clean.returncode, 0)
 
     def test_hook_blocks_write_and_destructive_bash(self) -> None:
-        os.environ.pop("EVALID_ALLOW_REPORT_DIR", None)
+        os.environ.pop("BLINDCHECK_ALLOW_REPORT_DIR", None)
         allowed, reason = readonly_guard.evaluate_event({"tool_name": "Write", "tool_input": {"file_path": "/tmp/x.py"}})
         self.assertFalse(allowed)
         self.assertIn("Write", reason)
@@ -120,14 +120,14 @@ class TestSafetyAndRedaction(unittest.TestCase):
             self.assertTrue(ok, f"Unexpectedly blocked safe command {cmd}: {reason}")
 
         with tempfile.TemporaryDirectory() as tmp:
-            os.environ["EVALID_ALLOW_REPORT_DIR"] = tmp
+            os.environ["BLINDCHECK_ALLOW_REPORT_DIR"] = tmp
             try:
                 ok, _ = readonly_guard.evaluate_event({"tool_name": "Write", "tool_input": {"file_path": str(Path(tmp) / "report.json")}})
                 self.assertTrue(ok)
                 bad, _ = readonly_guard.evaluate_event({"tool_name": "Write", "tool_input": {"file_path": "/etc/hosts"}})
                 self.assertFalse(bad)
             finally:
-                os.environ.pop("EVALID_ALLOW_REPORT_DIR", None)
+                os.environ.pop("BLINDCHECK_ALLOW_REPORT_DIR", None)
 
     def test_hook_cli_exits_2_on_malformed_json(self) -> None:
         proc = subprocess.run(

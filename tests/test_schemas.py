@@ -1,4 +1,4 @@
-"""Tests that EVALID JSON schemas represent realistic multi-layer defects accurately."""
+"""Tests that BLINDCHECK JSON schemas represent realistic multi-layer defects accurately."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _spec.loader.exec_module(validate_report)
 
 
 def _sample_finding(
-    fid: str = "EVALID-0001",
+    fid: str = "BLINDCHECK-0001",
     layer: str = "MATHEMATICAL",
     severity: str = "HIGH",
     status: str = "CONFIRMED",
@@ -175,7 +175,7 @@ def _sample_report(findings: list[dict], verdict: str = "FAILED") -> dict:
             "architectural": "DB query mixed into billing calculation module.",
         },
         "layer_results": {
-            "MATHEMATICAL": {"verdict": "FAILED", "rationale": "EVALID-0001 confirmed.", "checks_performed": ["differential"], "gaps": [], "finding_ids": ["EVALID-0001"]},
+            "MATHEMATICAL": {"verdict": "FAILED", "rationale": "BLINDCHECK-0001 confirmed.", "checks_performed": ["differential"], "gaps": [], "finding_ids": ["BLINDCHECK-0001"]},
             "FUNCTIONAL": {"verdict": "VERIFIED", "rationale": "Even splits match.", "checks_performed": ["unit"], "gaps": []},
             "SECURITY": {"verdict": "NOT_APPLICABLE", "rationale": "SQL check deferred in unit sample.", "checks_performed": [], "gaps": []},
             "RELIABILITY": {"verdict": "NOT_APPLICABLE", "rationale": "Single-threaded demo function.", "checks_performed": [], "gaps": []},
@@ -187,7 +187,7 @@ def _sample_report(findings: list[dict], verdict: str = "FAILED") -> dict:
         "verification_gaps": [],
         "limitations": ["Sequential fallback used (no subagent isolation)."],
         "verdict": verdict,
-        "verdict_rationale": "Confirmed Layer 1 defect EVALID-0001 violates conservation invariant.",
+        "verdict_rationale": "Confirmed Layer 1 defect BLINDCHECK-0001 violates conservation invariant.",
         "next_actions": ["Fix split_invoice_total with exact Decimal arithmetic."],
     }
 
@@ -195,7 +195,7 @@ def _sample_report(findings: list[dict], verdict: str = "FAILED") -> dict:
 class TestSchemas(unittest.TestCase):
     def test_valid_finding_all_five_layers(self) -> None:
         for idx, layer in enumerate(["MATHEMATICAL", "FUNCTIONAL", "SECURITY", "RELIABILITY", "ARCHITECTURAL"], start=1):
-            f = _sample_finding(fid=f"EVALID-000{idx}", layer=layer)
+            f = _sample_finding(fid=f"BLINDCHECK-000{idx}", layer=layer)
             self.assertEqual(validate_report.validate_document(f, "finding"), [])
 
     def test_valid_tool_execution(self) -> None:

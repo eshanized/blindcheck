@@ -1,6 +1,6 @@
-# Contributing to EVALID
+# Contributing to BLINDCHECK
 
-Thank you for helping improve EVALID.
+Thank you for helping improve BLINDCHECK.
 
 ## Principles for Contributions
 

@@ -4,7 +4,7 @@
 
 When the same reasoning pass reads an implementation patch and writes its own check criteria, it tends to **rationalize the code it sees** — repeating wrong assumptions, missing omitted branches, and validating happy paths only.
 
-EVALID counters this by separating contract derivation, test planning, implementation inspection, execution, reproduction, and cross-layer correlation.
+BLINDCHECK counters this by separating contract derivation, test planning, implementation inspection, execution, reproduction, and cross-layer correlation.
 
 ## 2. Stage A: Requirement & Contract Analysis
 

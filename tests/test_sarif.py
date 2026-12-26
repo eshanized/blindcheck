@@ -21,9 +21,9 @@ from tests.test_schemas import _sample_finding, _sample_report
 
 class TestSarifExport(unittest.TestCase):
     def test_valid_report_exports_sarif_2_1_0(self) -> None:
-        f_hi = _sample_finding(fid="EVALID-0001", severity="HIGH", status="CONFIRMED", layer="MATHEMATICAL")
+        f_hi = _sample_finding(fid="BLINDCHECK-0001", severity="HIGH", status="CONFIRMED", layer="MATHEMATICAL")
         f_hi["related_locations"] = [{"file": "tests/test_billing.py", "start_line": 4, "end_line": 6, "role": "Weak test"}]
-        f_fp = _sample_finding(fid="EVALID-0002", severity="LOW", status="FALSE_POSITIVE", layer="FUNCTIONAL")
+        f_fp = _sample_finding(fid="BLINDCHECK-0002", severity="LOW", status="FALSE_POSITIVE", layer="FUNCTIONAL")
         report = _sample_report([f_hi, f_fp], verdict="FAILED")
         report["project"]["revision"] = "abc123def456"
         report["project"]["branch"] = "main"
@@ -36,10 +36,10 @@ class TestSarifExport(unittest.TestCase):
         self.assertEqual(len(run["results"]), 1)
         res = run["results"][0]
         self.assertEqual(res["level"], "error")
-        self.assertEqual(res["ruleId"], "EVALID/MATHEMATICAL/precision_rounding")
+        self.assertEqual(res["ruleId"], "BLINDCHECK/MATHEMATICAL/precision_rounding")
         self.assertEqual(res["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "src/billing.py")
         self.assertEqual(len(res["relatedLocations"]), 1)
-        self.assertIn("evalidPrimaryLocationHash/v1", res["partialFingerprints"])
+        self.assertIn("blindcheckPrimaryLocationHash/v1", res["partialFingerprints"])
         self.assertEqual(run["versionControlProvenance"][0]["revisionId"], "abc123def456")
 
     def test_invalid_report_refused(self) -> None:

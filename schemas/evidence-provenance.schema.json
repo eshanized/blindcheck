@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://evalid.dev/schemas/evidence-provenance.schema.json",
-  "title": "EVALID Evidence Provenance Manifest",
+  "$id": "https://blindcheck.dev/schemas/evidence-provenance.schema.json",
+  "title": "BLINDCHECK Evidence Provenance Manifest",
   "description": "Deterministic SHA-256 hash snapshot for safe incremental audit evidence reuse.",
   "type": "object",
   "required": [

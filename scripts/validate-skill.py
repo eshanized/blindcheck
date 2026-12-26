@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate an EVALID Agent Skill package against agentskills.io rules.
+"""Validate an BLINDCHECK Agent Skill package against agentskills.io rules.
 
 Standard-library only. Verifies:
 - SKILL.md YAML frontmatter syntax and required Agent Skills fields
@@ -251,7 +251,7 @@ def validate_skill_package(skill_dir: Path, check_parent_match: bool = True) -> 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate EVALID Agent Skill package structure and metadata.")
+    parser = argparse.ArgumentParser(description="Validate BLINDCHECK Agent Skill package structure and metadata.")
     parser.add_argument("path", nargs="?", default=str(Path(__file__).resolve().parent.parent), help="Skill root directory.")
     parser.add_argument("--no-parent-match", action="store_true", help="Skip requiring parent directory name == SKILL.md name.")
     args = parser.parse_args(argv)

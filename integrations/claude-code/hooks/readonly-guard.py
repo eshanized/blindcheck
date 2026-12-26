@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional Claude Code PreToolUse read-only safety guard for EVALID audits.
+"""Optional Claude Code PreToolUse read-only safety guard for BLINDCHECK audits.
 
 Exit code contract (Claude Code docs):
 - Exit 0: allow tool call.
@@ -30,7 +30,7 @@ DENIED_BASH_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 
 
 def _block(reason: str) -> int:
-    sys.stderr.write(f"EVALID read-only guard blocked action: {reason}\n")
+    sys.stderr.write(f"BLINDCHECK read-only guard blocked action: {reason}\n")
     return 2
 
 
@@ -42,7 +42,7 @@ def evaluate_event(event: dict) -> tuple[bool, str]:
         return False, "Malformed tool_input payload (fail-closed)."
 
     if tool_name in WRITE_TOOLS:
-        allow_dir = os.environ.get("EVALID_ALLOW_REPORT_DIR", "").strip()
+        allow_dir = os.environ.get("BLINDCHECK_ALLOW_REPORT_DIR", "").strip()
         target = tool_input.get("file_path") or tool_input.get("path") or ""
         if allow_dir and isinstance(target, str) and target:
             try:
@@ -51,8 +51,8 @@ def evaluate_event(event: dict) -> tuple[bool, str]:
                 target_path.relative_to(allowed_root)
                 return True, ""
             except (OSError, ValueError):
-                return False, f"Write tool '{tool_name}' outside EVALID_ALLOW_REPORT_DIR ({allow_dir})."
-        return False, f"Write tool '{tool_name}' is disabled during read-only EVALID audit."
+                return False, f"Write tool '{tool_name}' outside BLINDCHECK_ALLOW_REPORT_DIR ({allow_dir})."
+        return False, f"Write tool '{tool_name}' is disabled during read-only BLINDCHECK audit."
 
     if tool_name == "Bash":
         cmd = str(tool_input.get("command", ""))

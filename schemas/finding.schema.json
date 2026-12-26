@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://evalid.dev/schemas/finding.schema.json",
-  "title": "EVALID Assurance Finding",
+  "$id": "https://blindcheck.dev/schemas/finding.schema.json",
+  "title": "BLINDCHECK Assurance Finding",
   "description": "Structured, evidence-backed software assurance finding.",
   "type": "object",
   "required": [
@@ -25,7 +25,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^EVALID-[0-9]{4,}$"
+      "pattern": "^BLINDCHECK-[0-9]{4,}$"
     },
     "title": {
       "type": "string",

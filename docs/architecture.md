@@ -1,10 +1,10 @@
-# EVALID Architecture
+# BLINDCHECK Architecture
 
 ## 1. Purpose and Design Goals
 
-EVALID is a universal, tool-agnostic, read-only-by-default **independent software assurance skill** packaged according to the open [Agent Skills specification](https://agentskills.io/specification) and optimized for Claude Code CLI.
+BLINDCHECK is a universal, tool-agnostic, read-only-by-default **independent software assurance skill** packaged according to the open [Agent Skills specification](https://agentskills.io/specification) for any Agent Skills-compatible coding agent (with optional Claude Code CLI integrations under `integrations/claude-code/`).
 
-Unlike ordinary AI code review prompts that read a diff and speculate about bugs, EVALID enforces:
+Unlike ordinary AI code review prompts that read a diff and speculate about bugs, BLINDCHECK enforces:
 
 1. **Progressive disclosure** — concise root `SKILL.md` loads into context; layer methodologies, language adapters, architecture adapters, and schemas load on demand.
 2. **Independence by construction** — requirements, verification contracts, and frozen test plans are derived before implementation-aware inspection.
@@ -56,7 +56,7 @@ Every applicable layer is evaluated in proportion to the risk classification of 
 
 ## 4. Independence Model
 
-EVALID separates reasoning stages so the verifier does not rationalize the implementation:
+BLINDCHECK separates reasoning stages so the verifier does not rationalize the implementation:
 
 - **Stage A (Contract)**: Establish expected behavior from authoritative sources (requirements, issues, specs, public interfaces, standards). Label inferred contracts as provisional.
 - **Stage B (Frozen Plan)**: Derive test scenarios, edge cases, mathematical properties, security cases, reliability checks, and integration invariants *before* reading the implementation patch.
@@ -65,11 +65,11 @@ EVALID separates reasoning stages so the verifier does not rationalize the imple
 - **Stage E (Reproduction)**: Verify triggering conditions and capture reproducible evidence before assigning `CONFIRMED`.
 - **Stage F (Cross-Layer Correlation)**: Identify compound defects spanning multiple layers and deduplicate redundant findings.
 
-In Claude Code, optional isolated specialist subagents (`integrations/claude-code/agents/`) can run high-risk layers with clean contexts and read-only tool permissions. Without subagents, EVALID executes sequentially in clearly labeled passes and notes the reduced context isolation in the report's limitations.
+When a host agent supports isolated subagents (for example, Claude Code using the optional templates in `integrations/claude-code/agents/`), high-risk layers can run with clean contexts and read-only tool permissions. Without subagents, BLINDCHECK executes sequentially in clearly labeled passes and notes the reduced context isolation in the report's limitations.
 
 ## 5. Data Contracts
 
-Five JSON Schemas (Draft 2020-12) define EVALID's machine-readable artifacts:
+Five JSON Schemas (Draft 2020-12) define BLINDCHECK's machine-readable artifacts:
 
 1. `project-inventory.schema.json` — discovery metadata, subprojects, languages, manifests, exclusions, risk counts, untrusted-instruction warnings, completeness flags.
 2. `verification-contract.schema.json` — authoritative vs. inferred requirements, preconditions, postconditions, invariants, error/security/reliability/integration expectations, frozen-plan marker, ambiguities.
@@ -95,13 +95,13 @@ Five JSON Schemas (Draft 2020-12) define EVALID's machine-readable artifacts:
 - **Prompt-injection resilience**: `discover.py` scans comments/docs for suspicious instruction-override phrases and surfaces them as untrusted data warnings without executing or obeying them.
 - **Secret redaction**: `scripts/redact.py` provides deterministic pattern-based secret scrubbing with line/token redaction markers.
 - **Symlink & path safety**: `discover.py` refuses to follow directory symlinks outside the repository root and tracks skipped/unreadable paths honestly.
-- **No global config mutation**: EVALID never installs hooks or alters `~/.claude/` automatically.
+- **No global config mutation**: BLINDCHECK never installs hooks or alters `~/.claude/` automatically.
 
 ## 8. Implementation Risks and Mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Stdlib-only JSON Schema validation could drift from full Draft 2020-12 | Implement and unit-test every keyword used by EVALID's schemas; document supported subset clearly |
+| Stdlib-only JSON Schema validation could drift from full Draft 2020-12 | Implement and unit-test every keyword used by BLINDCHECK's schemas; document supported subset clearly |
 | Regex-based risk classification can misclassify files | Combine manifest context, path signals, and content markers; allow multi-category assignment and explicit human review notes |
 | Secret redaction regexes may have false negatives/positives | Cover major credential formats + private keys + URL credentials + high-entropy assignments; disclose heuristic nature in limitations |
 | Model-dependent audit quality cannot be proven by fixture existence alone | Test deterministic scripts/schemas thoroughly and separate deterministic test results from model-dependent capabilities in documentation |

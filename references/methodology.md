@@ -1,8 +1,8 @@
-# EVALID Methodology & Audit Modes
+# BLINDCHECK Methodology & Audit Modes
 
 ## 1. Purpose
 
-EVALID orchestrates independent, risk-proportional software assurance across arbitrary repositories. It adapts the discipline of NIST SP 800-218 (SSDF v1.1), NIST IR 8397 minimum developer verification practices, and applicable OWASP ASVS 5.0 requirements into a portable workflow that does not assume any single language or tool.
+BLINDCHECK orchestrates independent, risk-proportional software assurance across arbitrary repositories. It adapts the discipline of NIST SP 800-218 (SSDF v1.1), NIST IR 8397 minimum developer verification practices, and applicable OWASP ASVS 5.0 requirements into a portable workflow that does not assume any single language or tool.
 
 ## 2. Core Assurance Loop
 
@@ -49,7 +49,7 @@ Create isolated specialist passes only when risk and size warrant it:
 
 ## 6. Standards Alignment
 
-| Standard | How EVALID Uses It |
+| Standard | How BLINDCHECK Uses It |
 |---|---|
 | NIST SP 800-218 (SSDF v1.1) | Grounds PW (Produce Well-Secured Software), PS (Protect Software), and RV (Respond to Vulnerabilities) verification outcomes |
 | NIST IR 8397 | Maps minimum developer verification techniques (threat modeling, SAST, secret heuristics, built-in compiler checks, black/white-box tests, regression tests, fuzzing, DAST, SCA) to Layer 2–4 checks |

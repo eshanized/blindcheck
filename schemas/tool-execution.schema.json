@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://evalid.dev/schemas/tool-execution.schema.json",
-  "title": "EVALID Tool Execution Record",
+  "$id": "https://blindcheck.dev/schemas/tool-execution.schema.json",
+  "title": "BLINDCHECK Tool Execution Record",
   "description": "Provenance record for a single verification tool invocation.",
   "type": "object",
   "required": [

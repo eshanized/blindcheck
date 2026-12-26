@@ -50,8 +50,8 @@ class TestValidationSemantics(unittest.TestCase):
         self.assertTrue(any("non-passing layers" in e for e in errs))
 
     def test_duplicate_finding_ids_rejected(self) -> None:
-        f1 = _sample_finding(fid="EVALID-0001")
-        f2 = _sample_finding(fid="EVALID-0001")
+        f1 = _sample_finding(fid="BLINDCHECK-0001")
+        f2 = _sample_finding(fid="BLINDCHECK-0001")
         report = _sample_report([f1, f2], verdict="FAILED")
         errs = validate_report.validate_document(report, "report")
         self.assertTrue(any("duplicate finding id" in e for e in errs))

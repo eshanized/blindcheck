@@ -1,4 +1,4 @@
-name: EVALID CI
+name: BLINDCHECK CI
 
 on:
   push:
@@ -30,8 +30,8 @@ jobs:
 
       - name: Validate self-discovery inventory
         run: |
-          python3 scripts/discover.py . --output "$RUNNER_TEMP/evalid-inventory.json"
-          python3 scripts/validate-report.py --schema inventory "$RUNNER_TEMP/evalid-inventory.json"
+          python3 scripts/discover.py . --output "$RUNNER_TEMP/blindcheck-inventory.json"
+          python3 scripts/validate-report.py --schema inventory "$RUNNER_TEMP/blindcheck-inventory.json"
 
       - name: Verify tool probe and provenance snapshot
         run: |

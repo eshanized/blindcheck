@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://evalid.dev/schemas/assurance-report.schema.json",
-  "title": "EVALID Assurance Report",
+  "$id": "https://blindcheck.dev/schemas/assurance-report.schema.json",
+  "title": "BLINDCHECK Assurance Report",
   "description": "Complete evidence-based software assurance report across the five layers.",
   "type": "object",
   "required": [
@@ -193,7 +193,7 @@
         },
         "finding_ids": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^EVALID-[0-9]{4,}$" }
+          "items": { "type": "string", "pattern": "^BLINDCHECK-[0-9]{4,}$" }
         }
       }
     }

@@ -1,6 +1,6 @@
-# EVALID — Universal Independent Software Assurance Skill
+# BLINDCHECK — Universal Independent Software Assurance Skill
 
-**EVALID** is a portable, tool-agnostic, read-only-by-default software assurance skill built on the open [Agent Skills specification](https://agentskills.io/specification) and optimized for **Claude Code CLI**.
+**BLINDCHECK** is a portable, tool-agnostic, read-only-by-default software assurance skill built on the open [Agent Skills specification](https://agentskills.io/specification) for any Agent Skills-compatible coding agent (with optional Claude Code CLI subagents and read-only hook templates).
 
 > **Core Principle:** Do not trust the implementation's own explanation of correctness. Independently derive expected behavior, examine the implementation, and establish correctness through reproducible evidence.
 
@@ -14,7 +14,7 @@ Typical AI code review reads a diff and immediately critiques what it sees. That
 2. **Speculation disguised as bugs** — plausible-looking code patterns get reported as "confirmed vulnerabilities" without checking guards or reproducing them.
 3. **Single-layer blind spots** — surface style or local syntax review misses mathematical drift, concurrency/cancellation bugs, and cross-component integration failures.
 
-EVALID separates **requirement analysis → frozen independent verification plan → implementation inspection → tool execution → finding reproduction → cross-layer correlation → validated report**.
+BLINDCHECK separates **requirement analysis → frozen independent verification plan → implementation inspection → tool execution → finding reproduction → cross-layer correlation → validated report**.
 
 ## Five Assurance Layers
 
@@ -28,29 +28,49 @@ EVALID separates **requirement analysis → frozen independent verification plan
 
 ## Quick Start
 
-### Install in Claude Code (Project-Level)
+### Install via skills.sh (`npx skills`)
+
+Once published to a public GitHub repository:
 
 ```bash
-mkdir -p .claude/skills
-git clone <this-repo-url> .claude/skills/evalid
-# Or copy this directory directly into <project>/.claude/skills/evalid/
+# Install for your agent(s) (universal .agents/skills/ or agent-specific symlink/copy)
+npx skills add <owner>/<repo>
+
+# Target Claude Code specifically (copy mode)
+npx skills add <owner>/<repo> --skill blindcheck -a claude-code --copy
 ```
 
-See [docs/installation.md](docs/installation.md) for user-level Claude Code installation, optional isolated subagents/hooks, and other Agent Skills-compatible agents.
+To test locally before pushing:
+
+```bash
+npx skills add /path/to/blindcheck --list
+npx skills add /path/to/blindcheck --skill blindcheck -a claude-code --copy
+```
+
+### Install Manually (Any Agent Skills-Compatible Host)
+
+```bash
+# Universal path (or replace .agents/skills with your host's documented skills directory, e.g. .claude/skills)
+mkdir -p .agents/skills
+git clone <this-repo-url> .agents/skills/blindcheck
+# Or copy this directory directly into <project>/.agents/skills/blindcheck/
+```
+
+See [docs/installation.md](docs/installation.md) for user-level installs, Claude Code-specific paths, and optional isolated subagents/hooks.
 
 ### Example Invocations
 
 ```text
-/evalid
-/evalid audit src/
-/evalid file src/algorithm.py
-/evalid changes
-/evalid security
-/evalid mathematical
-/evalid deep
+/blindcheck
+/blindcheck audit src/
+/blindcheck file src/algorithm.py
+/blindcheck changes
+/blindcheck security
+/blindcheck mathematical
+/blindcheck deep
 ```
 
-*(These represent intended skill invocation patterns. Host agents route `/evalid` to `SKILL.md`; see [docs/usage.md](docs/usage.md).)*
+*(These represent intended skill invocation patterns. Host agents route `/blindcheck` to `SKILL.md`; see [docs/usage.md](docs/usage.md).)*
 
 ## Deterministic Helper Scripts (Zero External Dependencies)
 
@@ -69,7 +89,7 @@ All helper scripts use **Python 3.9+ standard library only** (core skill still w
 
 ## Adapter Coverage
 
-EVALID distinguishes honestly between explicit, partial, and generic fallback coverage:
+BLINDCHECK distinguishes honestly between explicit, partial, and generic fallback coverage:
 
 - **Languages (`explicitly_supported`):** Rust, Python, Go, TypeScript, JavaScript, C, C++, Java, Shell.
 - **Languages (`partially_supported`):** Kotlin, Swift, C#, PHP, Ruby *(full 5-layer checklists & fixtures included; native compilers not installed in this workspace)*.
@@ -86,7 +106,7 @@ python3 scripts/validate-skill.py
 
 See [docs/examples/sample-report.md](docs/examples/sample-report.md) for a sample assurance report, [docs/architecture.md](docs/architecture.md) for system design, and [docs/limitations.md](docs/limitations.md) for honest boundaries.
 
-> **Important:** EVALID provides **evidence-based software assurance within a declared scope**, never an unconditional guarantee that software is defect-free or mathematically proven unless checked by a formal verification tool.
+> **Important:** BLINDCHECK provides **evidence-based software assurance within a declared scope**, never an unconditional guarantee that software is defect-free or mathematically proven unless checked by a formal verification tool.
 
 ## Contributing & Security
 

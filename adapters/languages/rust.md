@@ -21,4 +21,4 @@
   - **Security:** audit every `unsafe` block for `// SAFETY:` proof, `std::process::Command` arg safety, path containment, `rust-crypto` / `ring` usage.
   - **Reliability:** async cancellation, lock ordering, `Drop` cleanup, bounded channels (`mpsc::channel` vs. `unbounded_channel`).
   - **Architectural:** workspace crate boundaries, feature-flag combinations, MSRV, `Cargo.lock` pinning.
-- **Known limitations:** Miri/Kani/cargo-fuzz require nightly toolchains and cannot run everywhere; EVALID does not prove absence of `unsafe` UB by inspection alone.
+- **Known limitations:** Miri/Kani/cargo-fuzz require nightly toolchains and cannot run everywhere; BLINDCHECK does not prove absence of `unsafe` UB by inspection alone.

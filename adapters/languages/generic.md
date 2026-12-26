@@ -2,7 +2,7 @@
 
 - **Support status:** `generic_fallback`
 - **Identification:** Any language, DSL, config format, binary spec, or unknown file extension without a dedicated adapter.
-- **Philosophy:** Never refuse to audit an unfamiliar language. Apply EVALID's language-independent five-layer methodology using structural reading, public interfaces, standards, and any locally available toolchain.
+- **Philosophy:** Never refuse to audit an unfamiliar language. Apply BLINDCHECK's language-independent five-layer methodology using structural reading, public interfaces, standards, and any locally available toolchain.
 - **Generic inspection strategy:**
   1. **Identify syntax & execution model** — static vs. dynamic types, manual vs. managed memory, sync vs. async/concurrent, compiled vs. interpreted, declarative vs. imperative.
   2. **Trace boundaries** — entry points, external inputs, parsing, persistence, network/OS calls, privileges, errors, and outputs.

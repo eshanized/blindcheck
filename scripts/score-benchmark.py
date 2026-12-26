@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Deterministic benchmark scorer for EVALID opt-in LLM evaluation suites.
+"""Deterministic benchmark scorer for BLINDCHECK opt-in LLM evaluation suites.
 
-Compares validated EVALID JSON assurance reports against a curated ground-truth
+Compares validated BLINDCHECK JSON assurance reports against a curated ground-truth
 JSON manifest and reports precision, recall, F1, false-confirmed rate, and
 per-layer detection counts. Standard-library only.
 
@@ -128,7 +128,7 @@ def score_benchmark(ground_truth: dict[str, Any], reports: dict[str, dict[str, A
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Score EVALID JSON reports against a benchmark ground-truth manifest.")
+    parser = argparse.ArgumentParser(description="Score BLINDCHECK JSON reports against a benchmark ground-truth manifest.")
     parser.add_argument("ground_truth", help="Path to benchmarks/ground-truth.json.")
     parser.add_argument("reports_dir", help="Directory containing <fixture>.json assurance reports.")
     parser.add_argument("--output", "-o", help="Write JSON score output to file (stdout if omitted).")

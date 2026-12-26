@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic secret redaction and detection utility for EVALID.
+"""Deterministic secret redaction and detection utility for BLINDCHECK.
 
 Standard-library only. Used to scrub captured tool outputs and assurance
 reports before persistence or display. Pattern-based redaction is heuristic

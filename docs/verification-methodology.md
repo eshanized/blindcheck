@@ -1,6 +1,6 @@
 # Verification Methodology Overview
 
-This guide summarizes how EVALID combines five engineering assurance layers with independent verification stages. For operational checklists, read the corresponding files in `references/`.
+This guide summarizes how BLINDCHECK combines five engineering assurance layers with independent verification stages. For operational checklists, read the corresponding files in `references/`.
 
 ## Why Five Layers?
 

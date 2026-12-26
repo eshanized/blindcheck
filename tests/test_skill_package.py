@@ -1,4 +1,4 @@
-"""Tests for scripts/validate-skill.py against EVALID and invalid skill packages."""
+"""Tests for scripts/validate-skill.py against BLINDCHECK and invalid skill packages."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ _spec.loader.exec_module(validate_skill)
 
 
 class TestSkillPackage(unittest.TestCase):
-    def test_evalid_root_package_is_valid(self) -> None:
+    def test_blindcheck_root_package_is_valid(self) -> None:
         errors = validate_skill.validate_skill_package(ROOT, check_parent_match=True)
-        self.assertEqual(errors, [], f"EVALID skill package validation failed: {errors}")
+        self.assertEqual(errors, [], f"BLINDCHECK skill package validation failed: {errors}")
 
     def test_rejects_mismatched_dir_and_non_spec_field(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

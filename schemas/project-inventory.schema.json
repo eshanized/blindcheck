@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://evalid.dev/schemas/project-inventory.schema.json",
-  "title": "EVALID Project Inventory",
+  "$id": "https://blindcheck.dev/schemas/project-inventory.schema.json",
+  "title": "BLINDCHECK Project Inventory",
   "description": "Deterministic discovery inventory produced before auditing a repository.",
   "type": "object",
   "required": [

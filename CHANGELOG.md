@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to EVALID will be documented in this file.
+All notable changes to BLINDCHECK will be documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `scripts/provenance.py` & `schemas/evidence-provenance.schema.json`: SHA-256 snapshot/verify provenance tracking for safe incremental evidence reuse.
 - `scripts/discover.py`: safe `--changed-since <ref>` / `--include-untracked` git diff scoping with ref-injection protection, plus hidden HTML comment & zero-width Unicode prompt-injection detection.
 - `scripts/score-benchmark.py` & `benchmarks/`: opt-in LLM evaluation harness (`ground-truth.json` + precision/recall/F1/false-confirmed-rate scorer).
-- `.github/workflows/evalid-ci.yml`: pinned, read-only CI workflow running tests, skill validation, self-discovery validation, tool probe, and provenance checks.
+- `.github/workflows/blindcheck-ci.yml`: pinned, read-only CI workflow running tests, skill validation, self-discovery validation, tool probe, and provenance checks.
 - Fixture repositories for Java (verified with `javac` and promoted to `explicitly_supported`), Kotlin, Swift, C#, PHP, and Ruby.
 
 ### Changed

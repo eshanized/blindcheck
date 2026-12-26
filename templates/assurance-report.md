@@ -1,4 +1,4 @@
-# EVALID Software Assurance Report — `<PROJECT-NAME>`
+# BLINDCHECK Software Assurance Report — `<PROJECT-NAME>`
 
 - **Report ID:** `<REPORT-ID>`
 - **Generated at:** `<ISO-8601 UTC>`

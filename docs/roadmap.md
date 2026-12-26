@@ -1,4 +1,4 @@
-# EVALID Roadmap
+# BLINDCHECK Roadmap
 
 ## Completed in v1.1.0
 
@@ -9,7 +9,7 @@
 - Expanded secret redaction (GitLab, Stripe, SendGrid, npm, PyPI + Shannon-entropy assignment check) and obfuscated prompt-injection detection (hidden HTML comments, zero-width Unicode).
 - Full 5-layer checklists and fixture projects for Java (verified with `javac`, promoted to `explicitly_supported`), Kotlin, Swift, C#, PHP, and Ruby.
 - QEMU/KVM/KUnit isolation checklists added to Embedded and Operating Systems adapters.
-- Reproducible read-only CI workflow (`.github/workflows/evalid-ci.yml`).
+- Reproducible read-only CI workflow (`.github/workflows/blindcheck-ci.yml`).
 - Opt-in LLM evaluation benchmark harness (`benchmarks/` + `scripts/score-benchmark.py`).
 
 ## Future Work (Requires External Environments / Ongoing Maintenance)

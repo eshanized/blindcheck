@@ -1,6 +1,6 @@
-# Sample EVALID Assurance Report *(Illustrative Synthetic Example)*
+# Sample BLINDCHECK Assurance Report *(Illustrative Synthetic Example)*
 
-> **Note:** This is a synthetic example illustrating EVALID's report structure and evidence standards — not a live audit of an external product.
+> **Note:** This is a synthetic example illustrating BLINDCHECK's report structure and evidence standards — not a live audit of an external product.
 
 - **Report ID:** `REPORT-2026-EXAMPLE-001`
 - **Project:** `ledger-service` (`/example/ledger-service`, commit `a1b2c3d`, branch `main`, dirty: `false`)
@@ -12,15 +12,15 @@
 
 ## Verdict: `FAILED`
 
-> Two reproducible defects were confirmed: a financial rounding-conservation bug (`EVALID-0001`, Layer 1) and a missing tenant ownership check on invoice download (`EVALID-0002`, Layer 3). One reliability gap (`EVALID-0003`, Layer 4) remains `PROBABLE` due to unavailable load-test environment.
+> Two reproducible defects were confirmed: a financial rounding-conservation bug (`BLINDCHECK-0001`, Layer 1) and a missing tenant ownership check on invoice download (`BLINDCHECK-0002`, Layer 3). One reliability gap (`BLINDCHECK-0003`, Layer 4) remains `PROBABLE` due to unavailable load-test environment.
 
 ## Executive Overview
 
 | ID | Severity | Status | Layer | Title |
 |---|---|---|---|---|
-| `EVALID-0001` | `HIGH` | `CONFIRMED` | `MATHEMATICAL` | Line-item rounding drifts total by $0.01 on 3-way split |
-| `EVALID-0002` | `CRITICAL` | `CONFIRMED` | `SECURITY` | Invoice download endpoint omits tenant ownership check (BOLA/IDOR) |
-| `EVALID-0003` | `MEDIUM` | `PROBABLE` | `RELIABILITY` | Outbound webhook client lacks request timeout |
+| `BLINDCHECK-0001` | `HIGH` | `CONFIRMED` | `MATHEMATICAL` | Line-item rounding drifts total by $0.01 on 3-way split |
+| `BLINDCHECK-0002` | `CRITICAL` | `CONFIRMED` | `SECURITY` | Invoice download endpoint omits tenant ownership check (BOLA/IDOR) |
+| `BLINDCHECK-0003` | `MEDIUM` | `PROBABLE` | `RELIABILITY` | Outbound webhook client lacks request timeout |
 
 ## Discovery Summary
 
@@ -41,7 +41,7 @@
 
 ## Findings
 
-### `EVALID-0002` — Invoice download endpoint omits tenant ownership check (BOLA/IDOR)
+### `BLINDCHECK-0002` — Invoice download endpoint omits tenant ownership check (BOLA/IDOR)
 - **Severity:** `CRITICAL` | **Confidence:** `HIGH` | **Status:** `CONFIRMED`
 - **Layer:** `SECURITY` (Cross-layer: `ARCHITECTURAL`) | **Category:** `authorization`
 - **Location:** `src/api.py:84-97` (`download_invoice`)
@@ -51,14 +51,14 @@
 - **Reproduction:** Available (`true`). Steps: (1) seed synthetic Tenant A and Tenant B invoices in temp SQLite DB; (2) authenticate as Tenant A; (3) call `GET /invoices/<tenant-b-id>`.
 - **Recommendation:** Scope the invoice query by `tenant_id = current_user.tenant_id` in the repository layer and return `404` for cross-tenant lookups. Add a cross-tenant negative regression test.
 
-### `EVALID-0001` — Line-item rounding drifts total by $0.01 on 3-way split
+### `BLINDCHECK-0001` — Line-item rounding drifts total by $0.01 on 3-way split
 - **Severity:** `HIGH` | **Confidence:** `HIGH` | **Status:** `CONFIRMED`
 - **Layer:** `MATHEMATICAL` | **Category:** `precision_rounding`
 - **Location:** `src/billing.py:31-38` (`split_amount`)
 - **Evidence (`differential_test`):** `split_amount(Decimal("10.00"), 3)` returned `[3.33, 3.33, 3.33]`, sum `9.99 != 10.00` (conservation invariant violated).
 - **Recommendation:** Distribute integer-cent remainder deterministically (largest-remainder or explicit policy documented in contract) and add property-based conservation test (`sum(parts) == total`).
 
-### `EVALID-0003` — Outbound webhook client lacks request timeout
+### `BLINDCHECK-0003` — Outbound webhook client lacks request timeout
 - **Severity:** `MEDIUM` | **Confidence:** `MEDIUM` | **Status:** `PROBABLE`
 - **Layer:** `RELIABILITY` | **Category:** `missing_timeout`
 - **Location:** `src/api.py:121-125` (`emit_webhook`)
@@ -72,6 +72,6 @@
 
 ## Recommended Next Actions
 
-1. Fix `EVALID-0002` immediately and add cross-tenant authorization tests across all invoice endpoints.
-2. Fix `EVALID-0001` with exact integer-cent/Decimal remainder allocation and conservation property tests.
-3. Add explicit connect/read timeout and bounded retry policy for `EVALID-0003`.
+1. Fix `BLINDCHECK-0002` immediately and add cross-tenant authorization tests across all invoice endpoints.
+2. Fix `BLINDCHECK-0001` with exact integer-cent/Decimal remainder allocation and conservation property tests.
+3. Add explicit connect/read timeout and bounded retry policy for `BLINDCHECK-0003`.

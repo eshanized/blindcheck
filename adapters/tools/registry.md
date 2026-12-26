@@ -1,6 +1,6 @@
 # Verification Tool Capability Registry
 
-EVALID is tool-agnostic: it discovers and reuses existing local tools via `scripts/probe-tools.py` rather than duplicating compilers, linters, scanners, or test runners.
+BLINDCHECK is tool-agnostic: it discovers and reuses existing local tools via `scripts/probe-tools.py` rather than duplicating compilers, linters, scanners, or test runners.
 
 ## Usage
 

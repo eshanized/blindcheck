@@ -1,6 +1,6 @@
 # Adapter Development Guide
 
-Adapters let EVALID support diverse languages and architectures without cluttering `SKILL.md` or coupling the core methodology to one ecosystem.
+Adapters let BLINDCHECK support diverse languages and architectures without cluttering `SKILL.md` or coupling the core methodology to one ecosystem.
 
 ## Adapter Structure
 

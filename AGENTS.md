@@ -1,4 +1,4 @@
-# AGENTS.md — Contributor & Agent Instructions for EVALID
+# AGENTS.md — Contributor & Agent Instructions for BLINDCHECK
 
 When working inside this repository:
 

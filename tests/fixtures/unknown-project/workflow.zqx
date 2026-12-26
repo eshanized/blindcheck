@@ -1,0 +1,2 @@
+state idle -> running on start
+state running -> stopped on stop

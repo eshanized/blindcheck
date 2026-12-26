@@ -1,0 +1,24 @@
+# Language Adapter: Go
+
+- **Support status:** `explicitly_supported`
+- **Identification:** `go.mod`, `go.sum`, `go.work`, `*.go`
+- **Common failure modes:**
+  - Unchecked `error` returns or swallowed errors (`_ = ...`).
+  - Data races on shared maps/slices/struct fields, goroutine leaks (missing `context.Context` cancellation or blocked channel sends).
+  - Loop-variable capture hazards in older Go versions (< 1.22).
+  - `nil` interface vs. typed-`nil` pointer comparison trap.
+  - SQL string formatting, `filepath.Join` traversal (does not guarantee containment under root!), `html/template` vs. `text/template` XSS.
+  - Missing `http.Server` / `http.Client` timeouts (default `http.DefaultClient` has no timeout!).
+  - `defer` inside loops exhausting FDs or running on unclosed write errors (`Close()` error ignored!).
+- **Static & dynamic tools:** `go vet`, `go test -race`, `go test -fuzz`, `staticcheck`, `golangci-lint`, `govulncheck`, `gosec`, `goleak`.
+- **Recommended commands:**
+  - `go vet ./...`
+  - `go test -race ./...`
+  - `govulncheck ./...` (only if network/DB approved)
+- **Layer focus:**
+  - **Mathematical:** integer conversion narrowing (`int64` → `int32`), `math/big` for large/exact values, slice len/cap arithmetic, `time.Duration` overflow.
+  - **Functional:** error wrapping (`errors.Is`/`errors.As`), JSON unmarshaling unknown fields/zero values, `io.EOF` handling with partial reads.
+  - **Security:** `crypto/rand` vs. `math/rand`, `subtle.ConstantTimeCompare`, SSRF/redirect validation, `os/exec` args, `os.Root` (Go 1.24+) or verified containment checks.
+  - **Reliability:** `-race`, context propagation, WaitGroup/errgroup discipline, HTTP body close & drain, graceful shutdown with signal handling.
+  - **Architectural:** `internal/` boundary enforcement, interface pollution, dependency direction, `go.mod` minimum version selection.
+- **Known limitations:** `-race` only detects races executed along tested interleavings; static inspection alone cannot prove race freedom.

@@ -1,0 +1,3 @@
+rule allow_admin when role == "admin" {
+  permit read, write
+}

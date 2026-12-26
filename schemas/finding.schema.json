@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evalid.dev/schemas/finding.schema.json",
+  "title": "EVALID Assurance Finding",
+  "description": "Structured, evidence-backed software assurance finding.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "severity",
+    "confidence",
+    "layer",
+    "category",
+    "status",
+    "location",
+    "description",
+    "impact",
+    "trigger_conditions",
+    "evidence",
+    "reproduction",
+    "recommendation",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^EVALID-[0-9]{4,}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["HIGH", "MEDIUM", "LOW"]
+    },
+    "layer": {
+      "type": "string",
+      "enum": ["MATHEMATICAL", "FUNCTIONAL", "SECURITY", "RELIABILITY", "ARCHITECTURAL"]
+    },
+    "cross_layers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["MATHEMATICAL", "FUNCTIONAL", "SECURITY", "RELIABILITY", "ARCHITECTURAL"]
+      },
+      "uniqueItems": true
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "CONFIRMED",
+        "PROBABLE",
+        "POTENTIAL",
+        "UNRESOLVED",
+        "FALSE_POSITIVE",
+        "FIXED_AND_REVERIFIED"
+      ]
+    },
+    "classification": {
+      "type": "string",
+      "enum": [
+        "confirmed_defect",
+        "probable_defect",
+        "potential_risk",
+        "design_weakness",
+        "missing_verification",
+        "specification_ambiguity",
+        "environmental_limitation",
+        "unverified_assumption"
+      ]
+    },
+    "location": {
+      "type": "object",
+      "required": ["file", "start_line", "end_line"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "minLength": 1 },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": ["string", "null"] }
+      }
+    },
+    "related_locations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "start_line", "end_line"],
+        "additionalProperties": false,
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "start_line": { "type": "integer", "minimum": 1 },
+          "end_line": { "type": "integer", "minimum": 1 },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "impact": { "type": "string", "minLength": 1 },
+    "attacker_capability": { "type": ["string", "null"] },
+    "affected_boundary": { "type": ["string", "null"] },
+    "standards_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "trigger_conditions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "description", "result"],
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "test",
+              "differential_test",
+              "property_test",
+              "metamorphic_test",
+              "mutation_test",
+              "fuzz_crash",
+              "static_analysis",
+              "dynamic_analysis",
+              "sanitizer",
+              "formal_proof",
+              "code_inspection",
+              "configuration_check",
+              "dependency_scan",
+              "secret_scan",
+              "runtime_trace"
+            ]
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "result": { "type": "string", "minLength": 1 },
+          "command": { "type": ["string", "null"] },
+          "artifact": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "required": ["available", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "available": { "type": "boolean" },
+        "steps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "expected": { "type": ["string", "null"] },
+        "actual": { "type": ["string", "null"] }
+      }
+    },
+    "recommendation": { "type": "string", "minLength": 1 },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

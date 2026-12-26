@@ -1,0 +1,25 @@
+# Language Adapter: Python
+
+- **Support status:** `explicitly_supported`
+- **Identification:** `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements*.txt`, `Pipfile`, `poetry.lock`, `uv.lock`, `*.py`, `*.pyi`
+- **Common failure modes:**
+  - Mutable default arguments (`def f(items=[])`), late-binding closures in loops.
+  - Unsafe deserialization (`pickle.loads`, `yaml.load` without `SafeLoader`, `eval`/`exec`).
+  - Shell/SQL injection (`subprocess(..., shell=True)`, f-string SQL queries).
+  - Path traversal via `os.path.join(base, user)` (absolute path discards `base`!) or `Path.resolve()` missing prefix containment check.
+  - Floating-point rounding drift in financial code (should use `decimal.Decimal`).
+  - Blocking sync I/O inside `async def` handlers; swallowed `except Exception:` blocks.
+  - Type confusion and `None` propagation masked by dynamic typing or overly broad `Any`.
+- **Static & dynamic tools:** `ruff`, `mypy`, `pyright`, `pytest`, `hypothesis` (property-based), `bandit`, `semgrep`, `pip-audit`, `mutmut`, `atheris` (fuzzing).
+- **Recommended commands:**
+  - `ruff check .`
+  - `mypy <target>` (or `pyright`)
+  - `python3 -m pytest` (use `PYTHONDONTWRITEBYTECODE=1` to minimize `__pycache__` artifacts)
+  - `pip-audit` (only with approved network/offline DB)
+- **Layer focus:**
+  - **Mathematical:** float vs. `Decimal`, integer division `//` / `%` with negative numbers, `statistics` sample vs. population variance, `math.isclose`.
+  - **Functional:** Pydantic/dataclass validation, timezone-aware vs. naive `datetime`, `None`/empty edge cases.
+  - **Security:** `subprocess` arg lists, parameterized SQL, `secrets` vs. `random`, `hmac.compare_digest`, safe `tarfile`/`zipfile` extraction (zip slip / `data` filter).
+  - **Reliability:** context managers (`with`), `asyncio.TaskGroup` exception/cancellation handling, subprocess/HTTP timeouts, GIL vs. multiprocessing state sharing.
+  - **Architectural:** circular imports, `pyproject.toml` vs. runtime imports, pinned lockfiles, editable/dev dependency leakage.
+- **Known limitations:** Dynamic metaprogramming, monkey-patching, and reflection can hide call paths from static analysis.

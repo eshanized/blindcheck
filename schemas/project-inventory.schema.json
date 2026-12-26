@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evalid.dev/schemas/project-inventory.schema.json",
+  "title": "EVALID Project Inventory",
+  "description": "Deterministic discovery inventory produced before auditing a repository.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "root_path",
+    "discovery_complete",
+    "confidence",
+    "summary",
+    "languages",
+    "subprojects",
+    "files",
+    "exclusions",
+    "warnings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "root_path": { "type": "string", "minLength": 1 },
+    "revision": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "vcs": { "type": "string" },
+        "commit": { "type": "string" },
+        "branch": { "type": "string" },
+        "dirty": { "type": "boolean" }
+      }
+    },
+    "discovery_complete": { "type": "boolean" },
+    "completeness_notes": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["HIGH", "MEDIUM", "LOW"]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "total_entries_seen",
+        "first_party_files",
+        "excluded_files",
+        "subproject_count",
+        "is_monorepo",
+        "unknown_files",
+        "risk_distribution"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "total_entries_seen": { "type": "integer", "minimum": 0 },
+        "first_party_files": { "type": "integer", "minimum": 0 },
+        "excluded_files": { "type": "integer", "minimum": 0 },
+        "subproject_count": { "type": "integer", "minimum": 0 },
+        "is_monorepo": { "type": "boolean" },
+        "unknown_files": { "type": "integer", "minimum": 0 },
+        "risk_distribution": {
+          "type": "object",
+          "required": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"],
+          "additionalProperties": false,
+          "properties": {
+            "CRITICAL": { "type": "integer", "minimum": 0 },
+            "HIGH": { "type": "integer", "minimum": 0 },
+            "MEDIUM": { "type": "integer", "minimum": 0 },
+            "LOW": { "type": "integer", "minimum": 0 },
+            "INFO": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "file_count", "adapter_status"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "file_count": { "type": "integer", "minimum": 0 },
+          "version_hint": { "type": ["string", "null"] },
+          "adapter_status": {
+            "type": "string",
+            "enum": ["explicitly_supported", "partially_supported", "generic_fallback", "not_supported"]
+          },
+          "adapter_path": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "frameworks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "build_systems": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "package_managers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "manifests": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "lockfiles": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "ci_configs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "deployment_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "database_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "api_definitions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "entry_points": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "test_directories": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "documentation_files": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "security_boundaries": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "subprojects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "manifests", "languages"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "name": { "type": ["string", "null"] },
+          "manifests": { "type": "array", "items": { "type": "string" } },
+          "languages": { "type": "array", "items": { "type": "string" } },
+          "boundary_confidence": {
+            "type": "string",
+            "enum": ["HIGH", "MEDIUM", "LOW"]
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "language", "size_bytes", "categories", "risk_level", "risk_reasons", "layers"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "language": { "type": "string", "minLength": 1 },
+          "size_bytes": { "type": "integer", "minimum": 0 },
+          "categories": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"]
+          },
+          "risk_reasons": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "layers": {
+            "type": "object",
+            "required": ["MATHEMATICAL", "FUNCTIONAL", "SECURITY", "RELIABILITY", "ARCHITECTURAL"],
+            "additionalProperties": false,
+            "properties": {
+              "MATHEMATICAL": { "type": "string", "enum": ["DEEP", "STANDARD", "LIGHT", "SKIP"] },
+              "FUNCTIONAL": { "type": "string", "enum": ["DEEP", "STANDARD", "LIGHT", "SKIP"] },
+              "SECURITY": { "type": "string", "enum": ["DEEP", "STANDARD", "LIGHT", "SKIP"] },
+              "RELIABILITY": { "type": "string", "enum": ["DEEP", "STANDARD", "LIGHT", "SKIP"] },
+              "ARCHITECTURAL": { "type": "string", "enum": ["DEEP", "STANDARD", "LIGHT", "SKIP"] }
+            }
+          }
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "category", "reason"],
+        "additionalProperties": false,
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "category": {
+            "type": "string",
+            "enum": ["vendor", "generated", "build_artifact", "vcs", "binary", "symlink", "unreadable", "size_limit", "entry_limit"]
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "additionalProperties": false,
+        "properties": {
+          "code": { "type": "string", "minLength": 1 },
+          "path": { "type": ["string", "null"] },
+          "message": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+# Language Adapter: C
+
+- **Support status:** `explicitly_supported`
+- **Identification:** `*.c`, `*.h`, `CMakeLists.txt`, `meson.build`, `Makefile`
+- **Common failure modes:**
+  - Buffer overflows, out-of-bounds reads/writes, off-by-one NUL termination (`strncpy`, `sprintf`, `gets`, `strcpy`).
+  - Use-after-free, double free, uninitialized memory, memory/FD leaks on error paths.
+  - Signed integer overflow (undefined behavior!), unsigned wraparound in allocation sizes (`malloc(n * size)`), signed/unsigned comparisons.
+  - Format-string vulnerabilities (`printf(user)`), command injection (`system`, `popen`).
+  - Data races, non-async-signal-safe calls inside signal handlers, TOCTOU (`access` then `open`).
+  - Strict aliasing, alignment, and pointer provenance UB.
+- **Static & dynamic tools:** `gcc`/`clang` (`-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`), `clang-tidy`, `cppcheck`, `valgrind`, ASan/UBSan/MSan/TSan (`-fsanitize=address,undefined,thread`), `libFuzzer`, `AFL++`, `CBMC`.
+- **Recommended commands (compile to temp dir only):**
+  - `clang -fsyntax-only -Wall -Wextra -Wconversion <file.c>`
+  - Build tests in temp dir with `-fsanitize=address,undefined -fno-omit-frame-pointer`
+- **Layer focus:**
+  - **Mathematical:** overflow before check, width promotion rules, shift >= bit-width UB, `size_t` vs. `ssize_t`, pointer arithmetic bounds.
+  - **Functional:** error-code propagation (`errno` clobbering), partial `read`/`write` loops, `EINTR` retry.
+  - **Security:** memory safety, privilege drop ordering (`setgid` before `setuid`), `O_NOFOLLOW`, constant-time comparisons (avoid dead-store elimination of `memset` on secrets — use `explicit_bzero`/`memset_s`).
+  - **Reliability:** leak-free cleanup (`goto cleanup`), atomic ops/memory ordering, signal safety, stack overflow on recursion/VLAs.
+  - **Architectural:** header/ABI stability, ownership contracts (`malloc` caller frees vs. callee), build-flag hardening (`-fstack-protector-strong`, `-D_FORTIFY_SOURCE=2`, PIE, RELRO).
+- **Known limitations:** Compiler flags, target architecture, and endianness change behavior; unbuilt files cannot be claimed UB-free.

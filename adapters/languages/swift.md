@@ -1,0 +1,21 @@
+# Language Adapter: Swift
+
+- **Support status:** `partially_supported` *(detailed 5-layer guidance provided; `swiftc` runtime verification not executed in this workspace)*
+- **Identification:** `Package.swift`, `Package.resolved`, `*.swift`, `*.xcodeproj`
+- **Common failure modes:**
+  - Force unwrapping (`!`), `try!`, out-of-bounds array subscripting, integer overflow traps (or silent wrap with `&+`/`&-`).
+  - Retain cycles in escaping closures (missing `[weak self]` or incorrect `[unowned self]` crashing after deallocation).
+  - Actor reentrancy bugs across `await` suspension points (state invariants changing between check before `await` and use after `await`!).
+  - `@unchecked Sendable` or `nonisolated(unsafe)` suppressing compiler data-race diagnostics without synchronization.
+  - Unsafe pointer APIs (`withUnsafeBytes`, `assumingMemoryBound`), insecure Keychain accessibility flags (`kSecAttrAccessibleAlways`), disabled ATS (App Transport Security), hardcoded secrets in client bundles.
+- **Static & dynamic tools:** `swift build`, `swift test`, SwiftLint, Thread Sanitizer (`--sanitize=thread`), Address Sanitizer (`--sanitize=address`), Undefined Behavior Sanitizer (`--sanitize=undefined`), `osv-scanner`.
+- **Recommended commands (read-only / temp dir):**
+  - `swift build --scratch-path "$(mktemp -d)"`
+  - `swift test --sanitize=thread --scratch-path "$(mktemp -d)"`
+- **Layer focus:**
+  - **Mathematical:** overflow semantics (`addingReportingOverflow`), `Decimal` vs. `Double` for currency, `Float`/`Double` NaN ordering.
+  - **Functional:** `Codable` strictness vs. missing/unknown keys, exhaustive `switch` vs. `@unknown default`, error propagation (`throws`/`Result`).
+  - **Security:** Keychain/Data Protection classes, CryptoKit nonce uniqueness, URL scheme/universal-link validation, ATS/TLS pinning, WebView JS bridging.
+  - **Reliability:** actor reentrancy, task cancellation (`Task.checkCancellation()`), unstructured `Task.detached` leaks, main-actor UI confinement.
+  - **Architectural:** Objective-C/C++ bridging ownership, module visibility (`public`/`package`/`internal`), SPM lockfile pinning.
+- **Known limitations:** Apple SDK/Xcode builds, code signing, and iOS/macOS runtime behavior require macOS; Linux Swift covers server/CLI packages only.

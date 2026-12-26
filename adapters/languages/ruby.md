@@ -1,0 +1,21 @@
+# Language Adapter: Ruby
+
+- **Support status:** `partially_supported` *(detailed 5-layer guidance provided; `ruby` CLI verification not executed in this workspace)*
+- **Identification:** `Gemfile`, `Gemfile.lock`, `*.rb`, `Rakefile`
+- **Common failure modes:**
+  - Unsafe deserialization (`Marshal.load`, `YAML.load` vs. `YAML.safe_load` / `permitted_classes`), dynamic execution (`eval`, `instance_eval`, `class_eval`, `send`/`public_send`/`constantize` on user input).
+  - Command injection via `system("...")`, backticks, `%x{}`, `Open3` string form, and `Kernel#open` pipe prefix (`|cmd`). Use `File.open` and multi-arg `system(cmd, *args)` / `Open3.capture3(cmd, *args)`.
+  - Regex anchor bypass: `^` and `$` match **lines**, NOT the whole string in Ruby — always use `\A` and `\z` for validation!
+  - SQLi in string-interpolated ActiveRecord queries (`.where("name = '#{v}'")`, `.order(params[:sort])`), mass assignment (missing `strong_parameters`), XSS (`html_safe`, `raw`, `<%==`), open redirects (`redirect_to params[:url]`).
+  - Thread-safety bugs on shared globals (`$var`), class variables (`@@var`), class-level caches, and non-atomic ActiveRecord check-then-act (missing DB unique constraint or `with_lock`).
+- **Static & dynamic tools:** `ruby -c` (syntax-only), RuboCop, Brakeman (Rails security SAST), RSpec/Minitest, `bundler-audit` / `bundle-audit`.
+- **Recommended commands (read-only):**
+  - `ruby -c <file.rb>` (syntax check only — never executes module code!)
+  - `bundle exec brakeman --no-pager` (if installed locally)
+- **Layer focus:**
+  - **Mathematical:** `BigDecimal` vs. `Float`, integer division rounding toward `-Infinity`, `Date`/`Time` vs. `Time.zone` (Rails).
+  - **Functional:** truthiness (`0` and `""` are truthy!), nil-safety, symbol vs. string hash keys, pagination tie-breakers.
+  - **Security:** `ActiveSupport::SecurityUtils.secure_compare`, `SecureRandom`, `YAML.safe_load`, CSRF (`protect_from_forgery`), parameterized SQL, `File.expand_path` prefix check.
+  - **Reliability:** Sidekiq/ActiveJob idempotency, Net::HTTP/Faraday explicit timeouts, transaction/locking (`with_lock`), connection-pool sizing under Puma threads.
+  - **Architectural:** Rails callbacks/concerns/before_action ordering (`skip_before_action` accidentally bypassing auth!), `Gemfile.lock` pinning.
+- **Known limitations:** Heavy metaprogramming (`method_missing`, `define_method`, Rails DSLs) hides control flow from static inspection; `ruby` CLI was not installed in this environment.

@@ -1,0 +1,23 @@
+# Language Adapter: Java
+
+- **Support status:** `explicitly_supported` *(syntax compilation verified locally with `javac`; full Maven/Gradle/SpotBugs/PIT workflows depend on host tooling)*
+- **Identification:** `pom.xml`, `build.gradle`, `build.gradle.kts`, `gradle.lockfile`, `*.java`
+- **Common failure modes:**
+  - Unsafe deserialization (`ObjectInputStream` without `ObjectInputFilter`), XML XXE (missing `disallow-doctype-decl`), JNDI/SpEL/EL injection, SQLi via string concatenation.
+  - `equals`/`hashCode` contract mismatch, mutable keys in `HashMap`/`HashSet`, `NullPointerException` on unguarded returns.
+  - Silent `int`/`long` overflow (use `Math.addExact`/`multiplyExact` for accounting/bounds), `BigDecimal(double)` precision drift (always construct from `String`).
+  - Race conditions on non-thread-safe collections (`HashMap`, `SimpleDateFormat`), double-checked locking without `volatile`, lock-order deadlocks, unclosed resources (missing try-with-resources).
+  - Spring/Servlet misconfiguration: permissive CSRF/CORS, missing `@PreAuthorize` / method-level authz, mass assignment via entity binding, SSRF in `RestTemplate`/`WebClient`/`HttpClient`.
+  - Path traversal via `Paths.get(base, user)` or `new File(base, user)` (missing `.normalize().startsWith(base)` check).
+- **Static & dynamic tools:** `javac -Xlint:all`, `mvn test`, `gradle test`, SpotBugs/FindSecBugs, Error Prone, Checkstyle, PMD, jqwik (property-based), PIT (mutation testing), Dependency-Check / OSV-Scanner, jcstress (concurrency stress).
+- **Recommended read-only / temp-dir commands:**
+  - `javac -Xlint:all -d "$(mktemp -d)" <files.java>` (no workspace `.class` pollution!)
+  - `mvn -o test` / `gradle --offline test` (avoid unintended network downloads)
+  - `osv-scanner --lockfile=gradle.lockfile` (only when advisory DB access is approved)
+- **Layer focus:**
+  - **Mathematical:** `Math.*Exact`, `BigDecimal` scale & `RoundingMode`, floating-point comparisons, `Instant`/`Duration` vs. naive `Date`.
+  - **Functional:** Bean Validation (`@Valid`), checked vs. unchecked exception swallowing, stream side effects, immutable DTO boundaries.
+  - **Security:** `ObjectInputFilter`, parameterized JDBC/JPA, XXE parser hardening, `MessageDigest.isEqual`, `SecureRandom`, Spring Security filter ordering.
+  - **Reliability:** executor bounds/rejection policies, HTTP connect/read timeouts, try-with-resources, shutdown hooks, DB transaction isolation.
+  - **Architectural:** package layering, cyclic dependencies, `pom.xml`/Gradle dependency drift, reflective proxy/AOP surprises.
+- **Known limitations:** Annotation processors (Lombok/MapStruct), bytecode generation, and Spring DI wiring require full build execution (`mvn`/`gradle`) to observe generated code and runtime bean graphs.

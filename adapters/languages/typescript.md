@@ -1,0 +1,22 @@
+# Language Adapter: TypeScript
+
+- **Support status:** `explicitly_supported`
+- **Identification:** `tsconfig.json`, `package.json`, `*.ts`, `*.tsx`, `*.mts`, `*.cts`
+- **Common failure modes:**
+  - Type assertions (`as any`, `as Foo`, non-null `!`) bypassing compile-time soundness; types erased at runtime (unvalidated API/JSON input!).
+  - Prototype pollution (`Object.assign`, recursive merge of untrusted JSON keys like `__proto__`).
+  - Floating-point JS `number` precision loss on integers > `Number.MAX_SAFE_INTEGER` (2^53 - 1) and decimal currency math.
+  - Async footguns: unawaited Promises, unhandled rejections, `forEach(async ...)` not awaiting.
+  - XSS (`dangerouslySetInnerHTML`, `innerHTML`), ReDoS in regexes, SSRF, open redirects, `child_process.exec` injection.
+  - Path traversal via `path.join` / `path.resolve` without containment check.
+- **Static & dynamic tools:** `tsc --noEmit`, `eslint`, `vitest`/`jest`, `fast-check` (property-based), `stryker` (mutation), `semgrep`, `npm audit` / `pnpm audit` / `osv-scanner`.
+- **Recommended commands:**
+  - `npx tsc --noEmit` (avoid auto-downloading packages with `npx` when offline; invoke local `./node_modules/.bin/tsc` directly!)
+  - `./node_modules/.bin/eslint .`
+- **Layer focus:**
+  - **Mathematical:** `MAX_SAFE_INTEGER`, `BigInt` conversions, `NaN`/`Infinity` checks, `Date` timezone/month 0-indexing quirks.
+  - **Functional:** runtime schema validation (Zod/Valibot/Ajv) at all external boundaries, `strictNullChecks`, exhaustive discriminated unions.
+  - **Security:** `execFile`/`spawn` with `shell: false`, CSP/DOM sanitization, JWT verification options, CSRF/CORS/cookie flags, supply-chain lockfile integrity.
+  - **Reliability:** `AbortController` cancellation, Promise timeouts, error boundaries, listener/timer cleanup (`removeEventListener`/`clearInterval`).
+  - **Architectural:** client/server boundary leakage (secrets imported into frontend bundle!), circular ESM/CJS imports, strict `tsconfig` drift across workspaces.
+- **Known limitations:** Never run `npx <missing-tool>` because it may download untrusted packages automatically; use locally installed binaries only.
